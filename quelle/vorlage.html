@@ -44,7 +44,7 @@ input{font:700 18px/1.2 Archivo,system-ui,sans-serif;min-height:48px;width:220px
 <main id="start">
 <h1>Bonner Cabo</h1>
 <div id="fan" aria-hidden="true"></div>
-<div class="row" id="solo"><button class="b p" data-n="1">Gegen Jupp</button><button class="b" id="resume" hidden>Weiterspielen</button><button class="b p" id="friends" hidden>Mit Freunden</button><button class="b q" data-rules>Regeln</button></div>
+<div class="row" id="solo"><button class="b p" data-n="1">Gegen Bot spielen</button><button class="b" id="resume" hidden>Weiterspielen</button><button class="b p" id="friends" hidden>Mit Freunden</button><button class="b q" data-rules>Regeln</button></div>
 <div id="join" hidden>
 <label for="nick">Dein Name</label><input id="nick" maxlength="12" autocomplete="nickname">
 <div class="row"><button class="b p" id="mk">Raum erstellen</button></div>
@@ -97,7 +97,7 @@ dialog h2{font-size:24px}dialog li{margin:7px 0}dialog ul{padding-left:20px}
 
 <script>
 {
-const $=s=>document.querySelector(s), KEY='bonner-cabo-1', NAMES=['Du','Jupp'];
+const $=s=>document.querySelector(s), KEY='bonner-cabo-1', NAMES=['Du','Bot'];
 const API='/*API*/', esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
 const WHITE=[1,7,9,10];
 let G=null, run=0, pend=null, view={}, show=new Set(), mark=new Set();
@@ -223,7 +223,7 @@ const say=(msg,ms=1300)=>{view={msg};render();const t=run;return new Promise(r=>
 const cardOf=k=>{const id=+k.slice(1);for(const p of G.pl)for(const c of p.cards)if(c.id===id)return{p,c}};
 const keys=ps=>ps.flatMap(p=>p.cards.map(c=>'c'+c.id));
 function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch{}}
-function load(){try{const g=JSON.parse(localStorage.getItem(KEY));return g?.pl.length===2?g:null}catch{return null}}
+function load(){try{const g=JSON.parse(localStorage.getItem(KEY));if(g?.pl.length!==2)return null;g.pl[1].name='Bot';return g}catch{return null}}
 
 /* ---------- Dein Zug ---------- */
 async function peekStart(){
@@ -239,8 +239,8 @@ async function myTurn(){
   const me=G.pl[0];
   for(;;){
     const last=G.caller!==null;
-    const k=await ask({msg:last?`${G.pl[G.caller].name} hat Cabo gerufen. Dein letzter Zug!`:'Du bist dran: Stapel oder offene Karte?',ok:['deck','disc'],btn:last?[]:[['cabo','Cabo rufen']]});
-    if(k==='cabo'){G.caller=0;await say('Du rufst Cabo! Jupp ist noch einmal dran.',1800);return}
+    const k=await ask({msg:last?`${'Der Bot'} hat Cabo gerufen. Dein letzter Zug!`:'Du bist dran: Stapel oder offene Karte?',ok:['deck','disc'],btn:last?[]:[['cabo','Cabo rufen']]});
+    if(k==='cabo'){G.caller=0;await say('Du rufst Cabo! Der Bot ist noch einmal dran.',1800);return}
     const open=k==='disc';G.held=open?G.disc.pop():G.deck.pop();
     let sel=[];const v=G.held.v, act=!open&&v>=7&&v<=12;
     for(;;){
@@ -256,7 +256,7 @@ async function myTurn(){
       if(x==='act'){G.disc.push(d);await myAction(v);return}
       const n=sel.length;
       if(swapIn(me,sel,d,open)){mark.add(d.id);await say(n>1?`Stark, ${n} Karten auf einmal weg!`:`Getauscht: Du hast eine ${G.disc.at(-1).v} abgelegt.`,1900);mark.clear()}
-      else{sel.forEach(i=>show.add(i));await ask({msg:'Die Karten sind nicht gleich. Jupp hat sie auch gesehen, dein Zug ist vorbei.',btn:[['ok','Weiter',1]]});show.clear()}
+      else{sel.forEach(i=>show.add(i));await ask({msg:'Die Karten sind nicht gleich. Der Bot hat sie auch gesehen, dein Zug ist vorbei.',btn:[['ok','Weiter',1]]});show.clear()}
       return;
     }
   }
@@ -266,23 +266,23 @@ async function myAction(v){
   if(v<11){
     const k=await ask({msg:v<9?'Welche eigene Karte willst du ansehen?':'Welche fremde Karte willst du ansehen?',ok:keys(v<9?[me]:bots)});
     const{p,c}=cardOf(k);show.add(c.id);learn(me,c);
-    await ask({msg:`${p===me?'Hier liegt':p.name+' hat dort'} eine ${c.v}.`,btn:[['ok','Gemerkt',1]]});show.clear();return;
+    await ask({msg:`${p===me?'Hier liegt':'Der Bot hat dort'} eine ${c.v}.`,btn:[['ok','Gemerkt',1]]});show.clear();return;
   }
   const a=await ask({msg:'Welche eigene Karte gibst du ab?',ok:keys([me]),btn:[['no','Doch nicht']]});if(a==='no')return;
   const A=cardOf(a);
   const b=await ask({msg:'Und welche fremde Karte nimmst du dafür?',sel:[A.c.id],ok:keys(bots),btn:[['no','Doch nicht']]});if(b==='no')return;
-  const B=cardOf(b);mark=new Set([A.c.id,B.c.id]);trade(me,A.c,B.p,B.c);await say(`Getauscht mit ${B.p.name}.`,2100);mark.clear();
+  const B=cardOf(b);mark=new Set([A.c.id,B.c.id]);trade(me,A.c,B.p,B.c);await say(`Getauscht mit dem Bot.`,2100);mark.clear();
 }
 
 /* ---------- Zug der Bots ---------- */
 async function botSwap(p,ids,open){
   const n=ids.length, i=p.cards.findIndex(c=>c.id===ids[0]);
-  mark=new Set(ids);await say(n>1?`${p.name} legt ${n} gleiche Karten ab.`:`${p.name} tauscht seine ${ord[i]} Karte aus.`,1200);
+  mark=new Set(ids);await say(n>1?`Der Bot legt ${n} gleiche Karten ab.`:`Der Bot tauscht seine ${ord[i]} Karte aus.`,1200);
   const d=G.held;G.held=null;G.heldOpen=false;swapIn(p,ids,d,open);
   mark=new Set([d.id]);await say(n>1?`Es waren ${n}-mal die ${G.disc.at(-1).v}.`:`Abgelegt hat er eine ${G.disc.at(-1).v}.`,2000);mark.clear();
 }
 async function botTurn(p){
-  const N=p.name;await say(`${N} ist dran …`,900);
+  const N='Der Bot';await say(`${N} ist dran …`,900);
   if(wantsCabo(p)){G.caller=G.cur;await say(`${N} ruft Cabo! Du bist noch einmal dran.`,2200);return}
   const top=G.disc.at(-1), t=top?bestSwap(p,top.v):{gain:-99};
   if(top&&(t.gain>=5||(top.v<=3&&t.gain>=2))){

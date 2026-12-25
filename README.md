@@ -1,6 +1,6 @@
 # Bonner Cabo
 
-Kartenspiel mit eigenen Bonner Motiven, gegen einen Bot (Jupp) oder online mit 2 bis 4 Leuten.
+Kartenspiel mit eigenen Bonner Motiven, gegen einen Bot oder online mit 2 bis 4 Leuten.
 
 - `public/index.html`: das fertige Spiel, das Vercel ausliefert. Nicht direkt bearbeiten.
 - `quelle/vorlage.html`: Oberfläche und Bot-Spiel
