@@ -457,7 +457,7 @@ function paint(){
   view={msg:net.note||msg.trim(),ok,btn,sel:pick};pend=on;render();
 }
 /* ---------- Kartendeck zum Durchblättern ---------- */
-const DECK=[['Altstadt','#8c3a5e'],['Café Mayra’s','#265c50'],['Moby Dick','#1f5a86'],['Poppelsdorfer Schloss','#3f6180'],['Bonner Münster','#85560f'],['Drachenfels','#96472a'],['Rheinaue','#2a6a58'],['AI Gym','#2b3157'],['Telefonzelle','#8a2a68'],['Kneipe Adler','#6b2f36'],['Italian Döner','#a32f2a'],['Linie 62','#1f6b4c'],['Kaputte Nordbrücke','#3a5878'],['Schranke zu','#33343f'],['Rückseite','#1d5f8a']];
+const DECK=[['Altstadt','#8c3a5e'],['Café Mayra’s','#265c50'],['Moby Dick','#1f5a86'],['Poppelsdorfer Schloss','#3f6180'],['Theos Schokobrötchen','#7a4520'],['Drachenfels','#96472a'],['Rheinaue','#2a6a58'],['AI Gym','#2b3157'],['Telefonzelle','#8a2a68'],['Kneipe Adler','#6b2f36'],['Italian Döner','#a32f2a'],['Linie 62','#1f6b4c'],['Kaputte Nordbrücke','#3a5878'],['Schranke zu','#33343f'],['Rückseite','#1d5f8a']];
 const dtext=v=>v===14?'So sehen alle Karten verdeckt aus.':`${v%13?4:2}-mal im Deck. `+(v===0?'Die beste Karte.':v===13?'Die schlechteste Karte.':v<7?`Zählt ${v} ${v===1?'Punkt':'Punkte'}.`:v<9?'Peek: eine eigene Karte ansehen.':v<11?'Spy: eine fremde Karte ansehen.':'Swap: blind mit einer fremden Karte tauschen.');
 const face=v=>art(v===14?'b':v)+(v===14?'':`<b>${v}</b>`), tint=v=>(WHITE.includes(v)?' w':v===13?' r':'')+(v>9?' z':'');
 let at=-1;
