@@ -74,6 +74,13 @@ function zug(S, i, b, jetzt) {
   const eigene = id => p.cards.find(c => c.id === id);
   const fremd = id => { for (const q of S.pl) if (q !== p) { const c = q.cards.find(c => c.id === id); if (c) return { q, c }; } };
   if (a === 'leave') return entfernen(S, i);
+  if (a === 'end') {
+    // Der Ersteller beendet das Spiel für alle: zurück in den Warteraum.
+    pruef(i === 0 && S.phase !== 'lobby');
+    Object.assign(S, { phase: 'lobby', round: 0, over: false, deck: [], disc: [], held: null, caller: null, res: null, show: [] });
+    S.pl.forEach(q => { q.score = 0; q.half = false; q.cards = []; q.look = []; q.ready = false; });
+    S.ev = { n: (S.ev?.n || 0) + 1, t: 'ende', name: p.name }; return;
+  }
   if (a === 'kick') {
     const k = S.phase === 'turn' ? S.cur : S.phase === 'peek' ? S.pl.findIndex(q => !q.ready) : -1;
     pruef(k >= 0 && k !== i && jetzt - S.at > PAUSE); return entfernen(S, k);

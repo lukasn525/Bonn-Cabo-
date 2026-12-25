@@ -132,7 +132,7 @@ input{font:700 18px/1.2 Archivo,system-ui,sans-serif;min-height:48px;width:220px
 <main id="start">
 <h1>Bonner Cabo</h1>
 <div id="fan" aria-hidden="true"></div>
-<div class="row" id="solo"><button class="b p" data-n="1">Gegen Bot spielen</button><button class="b" id="resume" hidden>Weiterspielen</button><button class="b p" id="friends" hidden>Mit Freunden</button><button class="b q" data-rules>Regeln</button></div>
+<div class="row" id="solo"><button class="b p" data-n="1">Gegen Bot spielen</button><button class="b" id="resume" hidden>Weiterspielen</button><button class="b p" id="friends" hidden>Mit Freunden</button><button class="b" id="deck-open">Kartendeck</button><button class="b q" data-rules>Regeln</button></div>
 <div id="join" hidden>
 <label for="nick">Dein Name</label><input id="nick" maxlength="12" autocomplete="nickname">
 <div class="row"><button class="b p" id="mk">Raum erstellen</button></div>
@@ -171,7 +171,26 @@ dialog h2{font-size:24px}dialog p{margin:10px 0 18px}.stop{background:#c8362f;co
 <div id="me" class="pl"></div>
 </main>
 
-<dialog id="pause"><h2>Menü</h2><p id="pause-txt"></p><div class="row"><button class="b p" id="go-on">Weiterspielen</button><button class="b stop" id="end">Spiel beenden</button><button class="b q" id="later">Später weiterspielen</button></div></dialog>
+<style>
+#deck{--w:min(66vw,300px,46vh);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:14px;padding:10px 0 20px;transition:background .5s}
+#dbar{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;max-width:900px;margin:0 auto;padding:0 14px}#dbar h1{font-size:22px}
+#roll{position:relative;display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px calc(50% - var(--w)/2);scrollbar-width:none;margin:auto 0 0}#roll::-webkit-scrollbar{display:none}
+#roll .card{flex:none;width:var(--w);scroll-snap-align:center;transform:scale(.84);opacity:.5;transition:transform .3s,opacity .3s}
+#roll .act{transform:none;opacity:1;box-shadow:0 14px 34px #0007}
+#dinfo{display:flex;align-items:center;justify-content:center;gap:12px;padding:0 14px}#dinfo div{flex:0 1 340px;text-align:center;min-height:88px}#dinfo h2{font-size:24px;padding-bottom:6px}#dinfo p{margin:0;text-wrap:balance}
+#dinfo button,#deck-back{background:#0005;color:#fff}#dinfo button{width:52px;padding:0;font-size:26px;flex:none}
+#thumbs{display:grid;grid-template-columns:repeat(8,minmax(0,64px));gap:9px;justify-content:center;padding:0 14px;margin-bottom:auto}
+#thumbs .act{box-shadow:0 0 0 4px var(--gold)}
+@media(min-width:1050px){#thumbs{grid-template-columns:repeat(15,minmax(0,56px))}}
+</style>
+<main id="deck" hidden>
+<div id="dbar"><h1>Kartendeck</h1><button class="b" id="deck-back">Zurück</button></div>
+<div id="roll" tabindex="0" role="group" aria-label="Karten zum Durchblättern"></div>
+<div id="dinfo"><button class="b" data-step="-1" aria-label="Vorherige Karte">‹</button><div aria-live="polite"><h2 id="dn"></h2><p id="dt"></p></div><button class="b" data-step="1" aria-label="Nächste Karte">›</button></div>
+<div id="thumbs"></div>
+</main>
+
+<dialog id="pause"><h2>Menü</h2><p id="pause-txt"></p><div class="row"><button class="b p" id="go-on">Weiterspielen</button><button class="b stop" id="end-all">Für alle beenden</button><button class="b stop" id="end">Spiel beenden</button><button class="b q" id="later">Später weiterspielen</button></div></dialog>
 
 <dialog id="rules"><h2>So geht’s</h2><ul>
 <li><b>Ziel:</b> Am Ende möglichst wenig Punkte. Jede Karte zählt ihre Zahl, 0 ist die beste und 13 die schlechteste.</li>
@@ -485,10 +504,11 @@ function story(){
 function paint(){
   const g=net.g;pend=null;
   if(g.phase==='lobby'){
+    $('#pause').close();
     $('#game').hidden=true;$('#start').hidden=false;panel('lobby');$('#rc').textContent=g.code;
     $('#who').textContent=`Dabei (${g.pl.length} von 4): ${g.pl.map((p,i)=>i?p.name:p.name+' (du)').join(', ')}`;
     $('#begin').hidden=!g.host;$('#begin').disabled=g.pl.length<2;
-    $('#hint').textContent=net.note||(g.ev?.t==='weg'?g.ev.name+' hat das Spiel verlassen. ':'')+(g.host?(g.pl.length<2?'Schick den Link an deine Freunde.':'Alle da? Dann los.'):'Warte, bis das Spiel gestartet wird.');return;
+    $('#hint').textContent=net.note||(g.ev?.t==='weg'?g.ev.name+' hat das Spiel verlassen. ':g.ev?.t==='ende'?(g.host?'Du hast':g.ev.name+' hat')+' das Spiel beendet. ':'')+(g.host?(g.pl.length<2?'Schick den Link an deine Freunde.':'Alle da? Dann los.'):'Warte, bis das Spiel gestartet wird.');return;
   }
   G={phase:g.phase,round:g.round,cur:g.cur,caller:g.caller,deck:{length:g.left},disc:g.disc,held:g.held,heldOpen:g.heldOpen,res:g.res,over:g.over,pl:g.pl.map((p,i)=>({...p,name:i?p.name:'Du',bot:!!i}))};
   $('#start').hidden=true;$('#game').hidden=false;
@@ -524,6 +544,36 @@ function paint(){
   if(g.idle&&lahm){btn=[...btn,['kick',`Ohne ${esc(lahm.name)} weiterspielen`]];const f=on;on=k=>k==='kick'?send({a:'kick'}):f(k)}
   view={msg:net.note||msg.trim(),ok,btn,sel:pick};pend=on;render();
 }
+/* ---------- Kartendeck zum Durchblättern ---------- */
+const DECK=[['Altstadt','#8c3a5e'],['Café Mayra’s','#265c50'],['Moby Dick','#1f5a86'],['Poppelsdorfer Schloss','#3f6180'],['Bonner Münster','#85560f'],['Drachenfels','#96472a'],['Rheinaue','#2a6a58'],['AI Gym','#2b3157'],['Telefonzelle','#8a2a68'],['Kneipe Adler','#6b2f36'],['Italian Döner','#a32f2a'],['Linie 62','#1f6b4c'],['Kaputte Nordbrücke','#3a5878'],['Schranke zu','#33343f'],['Rückseite','#1d5f8a']];
+const dtext=v=>v===14?'So sehen alle Karten verdeckt aus.':`${v%13?4:2}-mal im Deck. `+(v===0?'Die beste Karte.':v===13?'Die schlechteste Karte.':v<7?`Zählt ${v} ${v===1?'Punkt':'Punkte'}.`:v<9?'Peek: eine eigene Karte ansehen.':v<11?'Spy: eine fremde Karte ansehen.':'Swap: blind mit einer fremden Karte tauschen.');
+const face=v=>art(v===14?'b':v)+(v===14?'':`<b>${v}</b>`), tint=v=>(WHITE.includes(v)?' w':v===13?' r':'')+(v>9?' z':'');
+let at=-1;
+function pickCard(i){
+  if(i===at)return;at=i;
+  $('#dn').textContent=DECK[i][0];$('#dt').textContent=dtext(i);$('#deck').style.background=DECK[i][1];
+  for(const box of['#roll','#thumbs'])[...$(box).children].forEach((c,n)=>c.classList.toggle('act',n===i));
+  $('[data-step="-1"]').disabled=!i;$('[data-step="1"]').disabled=i===14;
+}
+function rollTo(i,soft=true){
+  i=Math.max(0,Math.min(14,i));const r=$('#roll'), c=r.children[i];
+  r.scrollTo({left:c.offsetLeft+c.offsetWidth/2-r.clientWidth/2,behavior:soft&&!calm.matches?'smooth':'instant'});if(!soft||calm.matches)pickCard(i);
+}
+function openDeck(){
+  if(!$('#roll').children.length){
+    $('#roll').innerHTML=DECK.map((d,v)=>`<div class="card${tint(v)}" role="img" aria-label="${v===14?'':v+', '}${d[0]}">${face(v)}</div>`).join('');
+    $('#thumbs').innerHTML=DECK.map((d,v)=>`<button class="card sm" data-d="${v}" aria-label="${v===14?'':v+', '}${d[0]}">${face(v)}</button>`).join('');
+    $('#roll').addEventListener('scroll',()=>{
+      const r=$('#roll'), m=r.scrollLeft+r.clientWidth/2;let b=0,d=1e9;
+      [...r.children].forEach((c,n)=>{const x=Math.abs(c.offsetLeft+c.offsetWidth/2-m);if(x<d){d=x;b=n}});pickCard(b);
+    },{passive:true});
+  }
+  $('#start').hidden=true;$('#deck').hidden=false;scrollTo(0,0);at=-1;rollTo(0,false);$('#roll').focus({preventScroll:true});
+}
+document.addEventListener('keydown',e=>{
+  const s=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
+  if($('#deck').hidden)return;if(s){e.preventDefault();rollTo(at+s)}else if(e.key==='Escape')$('#deck-back').click();
+});
 $('#fan').innerHTML=[8,10,0,9,12].map(v=>`<div class="card${WHITE.includes(v)?' w':''}${v>9?' z':''}">${art(v)}<b>${v}</b></div>`).join('');
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -532,12 +582,18 @@ document.addEventListener('click',e=>{
   else if(b.id==='close')$('#rules').close();
   else if(b.id==='quit'){
     const viele=net&&G.pl.length>2;
-    $('#pause-txt').textContent=net?`Wenn du das Spiel beendest, verlässt du den Raum. ${viele?'Die anderen spielen ohne dich weiter.':G.pl[1].name+' kommt zurück in den Warteraum.'}`:'Wenn du das Spiel beendest, ist der Punktestand weg.';
+    const host=!!net?.g.host;$('#end-all').hidden=!host;$('#end').textContent=host?'Nur ich gehe raus':'Spiel beenden';$('#end').className='b '+(host?'q':'stop');
+    $('#pause-txt').textContent=host?`Du hast den Raum erstellt. Beendest du das Spiel für alle, kommt ihr zusammen zurück in den Warteraum. Gehst nur du raus, ${viele?'spielen die anderen weiter.':'wartet '+G.pl[1].name+' dort allein.'}`:net?`Wenn du das Spiel beendest, verlässt du den Raum. ${viele?'Die anderen spielen ohne dich weiter.':G.pl[1].name+' kommt zurück in den Warteraum.'}`:'Wenn du das Spiel beendest, ist der Punktestand weg.';
     $('#later').hidden=!!net;$('#pause').showModal();
   }
   else if(b.id==='go-on')$('#pause').close();
+  else if(b.id==='end-all'){$('#pause').close();send({a:'end'})}
   else if(b.id==='later')menu();
   else if(b.id==='end'){if(net)leave();else{try{localStorage.removeItem(KEY)}catch{}menu()}}
+  else if(b.id==='deck-open')openDeck();
+  else if(b.id==='deck-back'){$('#deck').hidden=true;$('#start').hidden=false;$('#deck-open').focus()}
+  else if(b.dataset.d)rollTo(+b.dataset.d);
+  else if(b.dataset.step)rollTo(at+ +b.dataset.step);
   else if(b.id==='friends'){panel('join');$('#nick').focus()}
   else if(b.id==='solo-back')panel('solo');
   else if(b.id==='mk')enter({a:'create',name:$('#nick').value});
