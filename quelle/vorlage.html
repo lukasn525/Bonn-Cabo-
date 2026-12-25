@@ -74,7 +74,7 @@ input{font:700 18px/1.2 Archivo,system-ui,sans-serif;min-height:48px;width:220px
 #me .g{grid-template-columns:repeat(4,minmax(0,112px));gap:10px;padding-top:8px}
 table{border-collapse:collapse;margin:auto;font-variant-numeric:tabular-nums}td,th{padding:5px 12px;text-align:right}td:first-child,th:first-child{text-align:left}th{font-size:14px}tr+tr td{border-top:1px solid #ffffff30}
 dialog{max-width:560px;width:calc(100% - 28px);border:0;border-radius:18px;padding:22px;background:#fff;color:var(--dark)}dialog::backdrop{background:#0009}
-dialog h2{font-size:24px}dialog li{margin:7px 0}dialog ul{padding-left:20px}
+dialog h2{font-size:24px}dialog p{margin:10px 0 18px}.stop{background:#c8362f;color:#fff}dialog li{margin:7px 0}dialog ul{padding-left:20px}
 </style>
 <main id="game" hidden>
 <div id="bar"><h1>Bonner Cabo</h1><div><button data-rules>Regeln</button><button id="quit">Menü</button></div></div>
@@ -82,6 +82,8 @@ dialog h2{font-size:24px}dialog li{margin:7px 0}dialog ul{padding-left:20px}
 <div id="mid"><div id="piles"></div><p id="msg" role="status"></p><div id="btns"></div></div>
 <div id="me" class="pl"></div>
 </main>
+
+<dialog id="pause"><h2>Menü</h2><p id="pause-txt"></p><div class="row"><button class="b p" id="go-on">Weiterspielen</button><button class="b stop" id="end">Spiel beenden</button><button class="b q" id="later">Später weiterspielen</button></div></dialog>
 
 <dialog id="rules"><h2>So geht’s</h2><ul>
 <li><b>Ziel:</b> Am Ende möglichst wenig Punkte. Jede Karte zählt ihre Zahl, 0 ist die beste und 13 die schlechteste.</li>
@@ -331,7 +333,7 @@ async function play(){
     deal();
   }
 }
-function menu(){run++;pend=null;stopOnline();$('#game').hidden=true;$('#start').hidden=false;panel('solo');$('#resume').hidden=!load()}
+function menu(){$('#pause').close();run++;pend=null;stopOnline();$('#game').hidden=true;$('#start').hidden=false;panel('solo');$('#resume').hidden=!load()}
 
 /* ---------- Online mit Freunden: Regeln und Karten liegen auf dem Server ---------- */
 const NET='bonner-cabo-raum';
@@ -345,6 +347,11 @@ async function enter(b){
   try{const r=await post(b);if(!r.ok)throw r.error||'Das hat nicht geklappt.';
     run++;net={code:r.code,token:r.token,v:0};room({code:r.code,token:r.token});history.replaceState(null,'','#'+r.code);busy=false;take(r);beat()}
   catch(e){busy=false;$('#err').textContent=typeof e==='string'?e:'Keine Verbindung. Bist du online?'}
+}
+function leave(){
+  const {code,token}=net, weg=()=>post({a:'leave',code,token});
+  room(null);history.replaceState(null,'',location.pathname);menu();
+  weg().catch(()=>setTimeout(()=>weg().catch(()=>{}),2000));
 }
 async function send(b){
   if(busy||!net)return;busy=true;const me=net;if(!$('#game').hidden){view={...view,ok:[],btn:[]};render()}
@@ -393,7 +400,7 @@ function paint(){
     $('#game').hidden=true;$('#start').hidden=false;panel('lobby');$('#rc').textContent=g.code;
     $('#who').textContent=`Dabei (${g.pl.length} von 4): ${g.pl.map((p,i)=>i?p.name:p.name+' (du)').join(', ')}`;
     $('#begin').hidden=!g.host;$('#begin').disabled=g.pl.length<2;
-    $('#hint').textContent=net.note||(g.host?(g.pl.length<2?'Schick den Link an deine Freunde.':'Alle da? Dann los.'):'Warte, bis das Spiel gestartet wird.');return;
+    $('#hint').textContent=net.note||(g.ev?.t==='weg'?g.ev.name+' hat das Spiel verlassen. ':'')+(g.host?(g.pl.length<2?'Schick den Link an deine Freunde.':'Alle da? Dann los.'):'Warte, bis das Spiel gestartet wird.');return;
   }
   G={phase:g.phase,round:g.round,cur:g.cur,caller:g.caller,deck:{length:g.left},disc:g.disc,held:g.held,heldOpen:g.heldOpen,res:g.res,over:g.over,pl:g.pl.map((p,i)=>({...p,name:i?p.name:'Du',bot:!!i}))};
   $('#start').hidden=true;$('#game').hidden=false;
@@ -435,14 +442,21 @@ document.addEventListener('click',e=>{
   if(b.dataset.n){G={pl:NAMES.slice(0,+b.dataset.n+1).map((name,i)=>({name,bot:!!i,score:0,half:false,cards:[],know:[]})),round:0,over:false};deal();play()}
   else if('rules' in b.dataset)$('#rules').showModal();
   else if(b.id==='close')$('#rules').close();
-  else if(b.id==='quit')menu();
+  else if(b.id==='quit'){
+    const viele=net&&G.pl.length>2;
+    $('#pause-txt').textContent=net?`Wenn du das Spiel beendest, verlässt du den Raum. ${viele?'Die anderen spielen ohne dich weiter.':G.pl[1].name+' kommt zurück in den Warteraum.'}`:'Wenn du das Spiel beendest, ist der Punktestand weg.';
+    $('#later').hidden=!!net;$('#pause').showModal();
+  }
+  else if(b.id==='go-on')$('#pause').close();
+  else if(b.id==='later')menu();
+  else if(b.id==='end'){if(net)leave();else{try{localStorage.removeItem(KEY)}catch{}menu()}}
   else if(b.id==='friends'){panel('join');$('#nick').focus()}
   else if(b.id==='solo-back')panel('solo');
   else if(b.id==='mk')enter({a:'create',name:$('#nick').value});
   else if(b.id==='go')enter({a:'join',name:$('#nick').value,code:$('#code').value});
   else if(b.id==='begin')send({a:'start'});
   else if(b.id==='copy'){const u=location.href.split('#')[0]+'#'+net.code;navigator.clipboard?.writeText(u).then(()=>{$('#hint').textContent='Link kopiert.'},()=>{$('#hint').textContent=u})}
-  else if(b.id==='out'){send({a:'leave'});}
+  else if(b.id==='out')leave();
   else if(b.id==='resume'){G=load();if(G)play()}
   else if(b.dataset.k&&pend){const r=pend;pend=null;r(b.dataset.k)}
 });
