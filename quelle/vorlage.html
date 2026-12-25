@@ -19,6 +19,7 @@ button:disabled{cursor:default}
 .card svg{position:absolute;inset:3.5%;width:93%;height:93%;border-radius:6%/5%;display:block}
 .card b{position:absolute;left:8%;top:3%;font:400 24cqw/1.3 'Bowlby One',Archivo,sans-serif;color:var(--dark)}
 .card.w b{color:#fff}.card.r b{color:#ff7a6b}
+.card.z b{font-size:19cqw}
 .sm.card b{left:0;top:0;font-size:36cqw;line-height:1.25;padding:0 7cqw;background:#fff;color:var(--dark);border-radius:0 0 12cqw 0}
 .can{box-shadow:0 0 0 3px var(--gold)}.can:hover{transform:translateY(-3px)}
 .sel{transform:translateY(-10px)!important;box-shadow:0 0 0 5px var(--gold)}
@@ -168,7 +169,7 @@ function card(c,{open=false,small=false,k='',label='Karte',at=''}={}){
   const can=k&&view.ok?.includes(k), cls=['card'];
   if(small)cls.push('sm');if(can)cls.push('can');
   if(view.sel?.includes(c.id))cls.push('sel');if(mark.has(c.id))cls.push('mark');
-  if(open){if(WHITE.includes(c.v))cls.push('w');if(c.v===13)cls.push('r')}
+  if(open){if(WHITE.includes(c.v))cls.push('w');if(c.v===13)cls.push('r');if(c.v>9)cls.push('z')}
   return `<button class="${cls.join(' ')}" data-k="${k}"${at?` data-id="${c.id}" data-at="${at}"`:''} ${can?'':'disabled'} aria-label="${label}, ${open?c.v:'verdeckt'}"${view.sel?.includes(c.id)?' aria-pressed="true"':''}>${open?art(c.v)+`<b>${c.v}</b>`:art('b')}</button>`;
 }
 const ord=['erste','zweite','dritte','vierte'];
@@ -365,6 +366,7 @@ function beat(ms=1300){
 }
 function take(r){
   if(!r.g){room(null);menu();return}
+  if(r.v===net.v&&net.g&&net.g.idle===r.g.idle)return;
   if(r.v!==net.v){pick=[];net.note=''}net.v=r.v;net.g=r.g;paint();
 }
 function story(){
@@ -427,7 +429,7 @@ function paint(){
   if(g.idle&&lahm){btn=[...btn,['kick',`Ohne ${esc(lahm.name)} weiterspielen`]];const f=on;on=k=>k==='kick'?send({a:'kick'}):f(k)}
   view={msg:net.note||msg.trim(),ok,btn,sel:pick};pend=on;render();
 }
-$('#fan').innerHTML=[8,10,0,9,12].map(v=>`<div class="card${WHITE.includes(v)?' w':''}">${art(v)}<b>${v}</b></div>`).join('');
+$('#fan').innerHTML=[8,10,0,9,12].map(v=>`<div class="card${WHITE.includes(v)?' w':''}${v>9?' z':''}">${art(v)}<b>${v}</b></div>`).join('');
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.n){G={pl:NAMES.slice(0,+b.dataset.n+1).map((name,i)=>({name,bot:!!i,score:0,half:false,cards:[],know:[]})),round:0,over:false};deal();play()}
