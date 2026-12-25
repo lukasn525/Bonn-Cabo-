@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bonner Cabo</title>
+<meta name="claude:search" content="Ein Kartenspiel im Stil von Cabo mit gezeichneten Bonner Motiven auf Karten von 0 bis 13. Man spielt im Browser gegen einen Computergegner, merkt sich verdeckte Karten, tauscht und ruft Cabo. Blaugrüner Spieltisch, bunte flächige Karten. Auch bekannt als Golf- oder Cambio-Variante, Memory-Kartenspiel.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Bowlby+One&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1f4a5c;--deep:#153644;--ink:#fff;--gold:#ffd45c;--dark:#1d2340}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font:400 30px/1.1 'Bowlby One',Archivo,sans-serif;margin:0}
+button{font:700 16px/1.2 Archivo,system-ui,sans-serif;color:inherit;border:0;cursor:pointer}
+button:disabled{cursor:default}
+:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+.b{min-height:48px;padding:10px 20px;border-radius:12px;background:#fff;color:var(--dark)}
+.b.p{background:var(--gold)}.b.q{background:var(--deep);color:#fff}.b:disabled{opacity:.45}
+[hidden]{display:none!important}
+.card{position:relative;display:block;aspect-ratio:3/4;padding:0;border-radius:9%/7%;background:#fff;overflow:hidden;container-type:inline-size;transition:transform .18s,box-shadow .18s}
+.card svg{position:absolute;inset:3.5%;width:93%;height:93%;border-radius:6%/5%;display:block}
+.card b{position:absolute;left:8%;top:3%;font:400 24cqw/1.3 'Bowlby One',Archivo,sans-serif;color:var(--dark)}
+.card.w b{color:#fff}.card.r b{color:#ff7a6b}
+.sm.card b{left:0;top:0;font-size:36cqw;line-height:1.25;padding:0 7cqw;background:#fff;color:var(--dark);border-radius:0 0 12cqw 0}
+.can{box-shadow:0 0 0 3px var(--gold)}.can:hover{transform:translateY(-3px)}
+.sel{transform:translateY(-10px)!important;box-shadow:0 0 0 5px var(--gold)}
+.mark{box-shadow:0 0 0 5px #ff8a5c}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="a0"><rect width="240" height="300" fill="#f9c3d5"/>
+<path d="M-5 285C60 270 90 235 128 180S190 95 245 70" fill="none" stroke="#6b3a3f" stroke-width="11"/><path d="M95 232C130 245 165 240 200 262" fill="none" stroke="#6b3a3f" stroke-width="6"/>
+<g transform="translate(130 170)"><g fill="#fff"><ellipse cy="-32" rx="23" ry="32"/><ellipse cy="-32" rx="23" ry="32" transform="rotate(72)"/><ellipse cy="-32" rx="23" ry="32" transform="rotate(144)"/><ellipse cy="-32" rx="23" ry="32" transform="rotate(216)"/><ellipse cy="-32" rx="23" ry="32" transform="rotate(288)"/></g><circle r="15" fill="#e4577f"/><circle r="6" fill="#f7c948"/></g>
+<g transform="translate(205 78) scale(.52) rotate(20)"><g fill="#ee7fa2"><ellipse cy="-32" rx="23" ry="32"/><ellipse cy="-32" rx="23" ry="32" transform="rotate(72)"/><ellipse cy="-32" rx="23" ry="32" transform="rotate(144)"/><ellipse cy="-32" rx="23" ry="32" transform="rotate(216)"/><ellipse cy="-32" rx="23" ry="32" transform="rotate(288)"/></g><circle r="14" fill="#f7c948"/></g>
+<g transform="translate(48 262) scale(.5) rotate(40)"><g fill="#ee7fa2"><ellipse cy="-32" rx="23" ry="32"/><ellipse cy="-32" rx="23" ry="32" transform="rotate(72)"/><ellipse cy="-32" rx="23" ry="32" transform="rotate(144)"/><ellipse cy="-32" rx="23" ry="32" transform="rotate(216)"/><ellipse cy="-32" rx="23" ry="32" transform="rotate(288)"/></g><circle r="14" fill="#f7c948"/></g>
+<g transform="translate(200 262) scale(.42)"><g fill="#fff"><ellipse cy="-32" rx="23" ry="32"/><ellipse cy="-32" rx="23" ry="32" transform="rotate(72)"/><ellipse cy="-32" rx="23" ry="32" transform="rotate(144)"/><ellipse cy="-32" rx="23" ry="32" transform="rotate(216)"/><ellipse cy="-32" rx="23" ry="32" transform="rotate(288)"/></g><circle r="14" fill="#e4577f"/></g>
+<g fill="#ee7fa2"><ellipse cx="40" cy="140" rx="8" ry="5" transform="rotate(30 40 140)"/><ellipse cx="60" cy="190" rx="8" ry="5" transform="rotate(-25 60 190)"/><ellipse cx="128" cy="62" rx="8" ry="5"/></g></g>
+<g id="a1"><rect width="240" height="300" fill="#2f6f62"/><path d="M40 0V230M80 0V230M120 0V230M160 0V230M200 0V230" stroke="#37796c" stroke-width="10"/><rect y="226" width="240" height="74" fill="#b9793f"/><path d="M0 226H240" stroke="#fff" stroke-width="7"/><ellipse cx="118" cy="268" rx="104" ry="24" fill="#f7d9c4"/><ellipse cx="118" cy="268" rx="86" ry="17" fill="none" stroke="#d6453d" stroke-width="4"/>
+<path d="M104 0V24M212 0V24" stroke="#1d2340" stroke-width="3"/><rect x="88" y="22" width="138" height="52" rx="8" fill="#fff"/><text x="157" y="42" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="700" font-size="15" letter-spacing="3" fill="#a3522d">CAFÉ</text><text x="157" y="65" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="700" font-size="24" fill="#1d2340">Mayra’s</text>
+<path d="M40 142V262" stroke="#1d2340" stroke-width="5"/><path d="M24 264H56" stroke="#1d2340" stroke-width="7" stroke-linecap="round"/><path d="M12 144L70 144 88 228H-6z" fill="#ffe08a" opacity=".22"/><path d="M26 100H54L70 144H12z" fill="#ffd45c"/>
+<rect x="104" y="92" width="34" height="42" fill="#f4b63f"/><rect x="109" y="97" width="24" height="32" fill="#cdeaf4"/><path d="M109 129L118 112 124 120 129 114 133 129z" fill="#5fa777"/><rect x="150" y="98" width="30" height="30" fill="#fff"/><path d="M165 121C152 112 157 103 165 109C173 103 178 112 165 121z" fill="#d6453d"/>
+<path d="M66 262V274M144 262V274" stroke="#5d3118" stroke-width="8" stroke-linecap="round"/><path d="M68 224V172Q68 148 92 148H118Q142 148 142 172V224z" fill="#e2705a"/><path d="M92 162V204M118 162V204" stroke="#c8503f" stroke-width="3"/><rect x="66" y="212" width="78" height="26" rx="8" fill="#f08a6b"/><path d="M54 202a12 12 0 0 1 24 0V236H132V202a12 12 0 0 1 24 0V254Q156 264 146 264H64Q54 264 54 254z" fill="#d6594a"/><rect x="88" y="182" width="34" height="32" rx="6" fill="#ffd45c" transform="rotate(10 105 198)"/>
+<path d="M194 216V272M178 274H210" stroke="#5d3118" stroke-width="7" stroke-linecap="round"/><rect x="162" y="208" width="66" height="10" rx="5" fill="#7a4a35"/><path d="M168 186H192V196Q192 207 180 207T168 196z" fill="#fff"/><path d="M192 189h3a5 5 0 0 1 0 11h-4" fill="none" stroke="#fff" stroke-width="4"/><path d="M175 180q-5-7 0-13t0-13M185 180q-5-7 0-13t0-13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M203 206V188L225 194V206z" fill="#fbe3ae"/><path d="M203 188L225 194V199L203 194z" fill="#e4577f"/><circle cx="207" cy="185" r="4.500" fill="#d6453d"/></g>
+<g id="a2"><rect width="240" height="300" fill="#a5dcee"/><circle cx="188" cy="58" r="26" fill="#ffd45c"/><path d="M0 170Q40 110 85 150T160 128T240 160V210H0z" fill="#5fa777"/><path d="M0 190Q70 160 130 182T240 178V215H0z" fill="#3f8a63"/>
+<rect y="205" width="240" height="95" fill="#2f7fa8"/>
+<path d="M22 208H222L204 246H42z" fill="#fff"/><path d="M29 222H215L211 230H33z" fill="#d6453d"/><rect x="50" y="178" width="140" height="30" fill="#fff"/><rect x="72" y="152" width="84" height="26" fill="#f2f2ec"/>
+<path d="M58 186h16v13H58zM82 186h16v13H82zM106 186h16v13h-16zM130 186h16v13h-16zM154 186h16v13h-16zM80 159h16v12H80zM104 159h16v12h-16zM128 159h16v12h-16z" fill="#24506b"/><path d="M176 178V128" stroke="#1d2340" stroke-width="3"/><path d="M176 128h26l-7 8 7 8h-26z" fill="#d6453d"/>
+<path d="M0 252q15-10 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0M0 276q15-10 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0" fill="none" stroke="#8fd0e6" stroke-width="5"/></g>
+<g id="a3"><rect width="240" height="300" fill="#cdeaf4"/><g fill="#fff"><ellipse cx="185" cy="62" rx="32" ry="12"/><ellipse cx="165" cy="54" rx="18" ry="12"/></g>
+<path d="M14 148L26 122H214L226 148z" fill="#56657d"/><rect x="14" y="146" width="212" height="72" fill="#f6cf62"/><path d="M80 146Q84 92 120 84Q156 92 160 146z" fill="#44526a"/><rect x="114" y="66" width="12" height="20" fill="#f6cf62"/><path d="M110 68l10-16 10 16z" fill="#44526a"/><rect x="80" y="140" width="80" height="78" fill="#fbe19a"/><path d="M76 142L120 116L164 142z" fill="#fff"/>
+<path d="M24 158h12v20H24zM44 158h12v20H44zM64 158h10v20H64zM166 158h10v20h-10zM184 158h12v20h-12zM204 158h12v20h-12zM24 188h12v20H24zM44 188h12v20H44zM64 188h10v20H64zM166 188h10v20h-10zM184 188h12v20h-12zM204 188h12v20h-12zM90 150h13v22H90zM137 150h13v22h-13z" fill="#fff"/><path d="M108 218V184a12 12 0 0 1 24 0V218z" fill="#7a4a35"/><rect x="113" y="150" width="14" height="20" fill="#fff"/>
+<rect y="218" width="240" height="82" fill="#6fb35f"/><path d="M106 218H134L176 300H64z" fill="#eedfb8"/><g fill="#3e7f49"><circle cx="42" cy="240" r="16"/><circle cx="198" cy="240" r="16"/><circle cx="22" cy="276" r="20"/><circle cx="218" cy="276" r="20"/></g></g>
+<g id="a4"><rect width="240" height="300" fill="#f5bd4b"/><circle cx="130" cy="170" r="92" fill="#f9d37e"/>
+<path d="M106 122L132 28L158 122z" fill="#4c6470"/><path d="M132 14V32M125 20H139" stroke="#1d2340" stroke-width="3"/><rect x="104" y="120" width="56" height="70" fill="#e9dcc3"/><path d="M112 146v-10a6 6 0 0 1 12 0v10zM126 146v-10a6 6 0 0 1 12 0v10zM140 146v-10a6 6 0 0 1 12 0v10zM112 176v-10a6 6 0 0 1 12 0v10zM126 176v-10a6 6 0 0 1 12 0v10zM140 176v-10a6 6 0 0 1 12 0v10z" fill="#5a4638"/>
+<path d="M46 150L62 92L78 150zM186 150L202 92L218 150z" fill="#4c6470"/><path d="M48 148h28v110H48zM188 148h28v110h-28z" fill="#dccbab"/><path d="M76 200L132 170L188 200z" fill="#4c6470"/><rect x="76" y="198" width="112" height="60" fill="#e9dcc3"/>
+<path d="M57 178v-8a5 5 0 0 1 10 0v8zM57 208v-8a5 5 0 0 1 10 0v8zM197 178v-8a5 5 0 0 1 10 0v8zM197 208v-8a5 5 0 0 1 10 0v8zM118 258V230a14 14 0 0 1 28 0V258zM88 236v-14a6 6 0 0 1 12 0v14zM164 236v-14a6 6 0 0 1 12 0v14z" fill="#5a4638"/><rect y="256" width="240" height="44" fill="#a9643f"/><path d="M0 272H240M0 287H240" stroke="#c98058" stroke-width="3"/></g>
+<g id="a5"><rect width="240" height="300" fill="#f39a6b"/><circle cx="62" cy="142" r="28" fill="#ffe08a"/><path d="M0 220Q50 150 100 200T240 170V300H0z" fill="#c9675a"/>
+<path d="M20 300Q90 210 122 138L190 134Q210 210 262 300z" fill="#2f6b58"/><path d="M122 138L190 134L198 162L168 154L150 172L134 158L112 164z" fill="#8d8a86"/>
+<path d="M138 136V66l10 8 8-10 9 12 9-6V134z" fill="#5b5560"/><path d="M150 104V92a6 6 0 0 1 12 0v12z" fill="#f39a6b"/><path d="M174 134V108l10 6 6 20z" fill="#6d6772"/>
+<path d="M66 262Q130 236 226 258M52 280Q130 254 240 278M82 244Q130 222 212 238" fill="none" stroke="#6fae6c" stroke-width="6" stroke-dasharray="9 6"/></g>
+<g id="a6"><rect width="240" height="300" fill="#c3ead2"/><path d="M0 160Q60 130 120 152T240 142V210H0z" fill="#7cc082"/><path d="M186 190V112" stroke="#7a4a35" stroke-width="12"/><g fill="#2f8558"><circle cx="186" cy="84" r="36"/><circle cx="160" cy="108" r="25"/><circle cx="212" cy="108" r="25"/></g><path d="M40 182v-34" stroke="#7a4a35" stroke-width="8"/><circle cx="40" cy="132" r="23" fill="#4a9f68"/>
+<rect y="186" width="240" height="114" fill="#4aa7bf"/><path d="M58 226Q62 262 112 262Q166 262 178 212Q150 226 118 220Q92 214 88 226z" fill="#fff"/><path d="M66 238C44 206 92 192 74 168C66 156 50 162 50 174" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/><path d="M46 168L26 180L48 184z" fill="#f08a35"/><circle cx="55" cy="169" r="2.6" fill="#1d2340"/><path d="M104 236Q132 250 160 228" fill="none" stroke="#c5dbe4" stroke-width="5" stroke-linecap="round"/>
+<path d="M30 276H190M90 290H222M190 248H226" stroke="#a5dcea" stroke-width="5" stroke-linecap="round"/></g>
+<g id="a7"><g transform="scale(1 .867)"><rect width="240" height="300" fill="#f3d9a4"/><rect y="222" width="240" height="78" fill="#4b5a75"/><path d="M0 222H240" stroke="#33405a" stroke-width="5"/>
+<rect width="240" height="72" fill="#1d2340"/><rect y="68" width="240" height="6" fill="#f08a35"/><text x="154" y="49" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="700" font-size="34" letter-spacing="1" fill="#fff">AI GYM</text>
+<rect x="20" y="92" width="200" height="88" fill="#fff"/><rect x="25" y="97" width="190" height="78" fill="#bfe4ee"/><path d="M60 97H84L50 175H26V174zM102 97H112L78 175H68z" fill="#dff3f8"/>
+<path d="M70 104V238M170 104V238" stroke="#d6453d" stroke-width="9"/><path d="M66 106H174" stroke="#d6453d" stroke-width="8"/><path d="M54 240H86M154 240H186" stroke="#a32f2a" stroke-width="8" stroke-linecap="round"/><path d="M70 150h12v-7M170 150h-12v-7" fill="none" stroke="#1d2340" stroke-width="5"/>
+<path d="M18 140H222" stroke="#8d919c" stroke-width="6" stroke-linecap="round"/><g fill="#1d2340"><rect x="42" y="106" width="13" height="68" rx="5"/><rect x="185" y="106" width="13" height="68" rx="5"/></g><g fill="#f4b63f"><rect x="30" y="116" width="11" height="48" rx="4"/><rect x="199" y="116" width="11" height="48" rx="4"/></g>
+<path d="M98 208V244M142 208V244" stroke="#1d2340" stroke-width="7"/><rect x="82" y="194" width="76" height="17" rx="7" fill="#23809c"/><path d="M90 245H106M134 245H150" stroke="#1d2340" stroke-width="7" stroke-linecap="round"/>
+<g><path d="M34 274H74M166 274H206" stroke="#d9dbe2" stroke-width="7"/><g fill="#1d2340"><rect x="24" y="260" width="14" height="28" rx="4"/><rect x="70" y="260" width="14" height="28" rx="4"/><rect x="156" y="260" width="14" height="28" rx="4"/><rect x="202" y="260" width="14" height="28" rx="4"/></g></g>
+<path d="M109 262Q109 248 120 248T131 262" fill="none" stroke="#1d2340" stroke-width="6"/><path d="M106 288Q98 262 120 260Q142 262 134 288z" fill="#f08a35"/></g>
+<rect y="258" width="240" height="42" fill="#ffd45c"/><text x="120" y="290" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="700" font-size="32" fill="#1d2340">Peek</text></g>
+<g id="a8"><rect width="240" height="300" fill="#bfe4ee"/><rect y="218" width="240" height="48" fill="#d9cdb0"/>
+<rect x="76" y="46" width="92" height="186" rx="6" fill="#c2378f"/><rect x="70" y="38" width="104" height="16" rx="5" fill="#8f2468"/><rect x="86" y="62" width="72" height="160" fill="#eaf7fa"/><path d="M96 62H112L86 120V84zM158 150V186L142 222H126z" fill="#fff"/>
+<rect x="94" y="94" width="24" height="42" rx="3" fill="#1d2340"/><path d="M99 102h14M99 110h14M99 118h14" stroke="#8d919c" stroke-width="4" stroke-dasharray="3 2.500"/><path d="M118 102Q134 106 136 124V134" fill="none" stroke="#1d2340" stroke-width="3"/><path d="M131 132q-3 16 0 30l10 0q3-14 0-30z" fill="#1d2340"/>
+<path d="M86 116H158M86 169H158M122 62V222" stroke="#c2378f" stroke-width="5"/><rect x="150" y="140" width="5" height="20" rx="2" fill="#8f2468"/>
+<rect y="258" width="240" height="42" fill="#ffd45c"/><text x="120" y="290" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="700" font-size="32" fill="#1d2340">Peek</text></g>
+<g id="a9"><g transform="scale(1 .867)"><rect width="240" height="300" fill="#6b2f36"/><path d="M0 96H240M0 150H240M0 204H240" stroke="#5b252c" stroke-width="4"/>
+<path d="M124 0V26" stroke="#1d2340" stroke-width="4"/><path d="M124 58L36 232H212z" fill="#ffd98a" opacity=".22"/><path d="M96 58Q98 26 124 26T152 58z" fill="#2f7a5a"/><path d="M112 58a12 9 0 0 0 24 0z" fill="#ffe9a8"/>
+<path d="M176 84H232M176 134H232" stroke="#3a1a1e" stroke-width="6"/><path d="M184 81V62l3-6V48h6v8l3 6v19zM212 81V62l3-6V48h6v8l3 6v19z" fill="#5fa777"/><path d="M198 131v-20h12v20zM216 131v-24h10v24zM182 131v-16h11v16z" fill="#e0a83e"/>
+<path d="M58 236Q50 164 92 146H156Q198 164 190 236z" fill="#7d4c2a"/><path d="M58 236Q36 188 74 156Q86 196 82 236zM190 236Q212 188 174 156Q162 196 166 236z" fill="#5d3519"/><path d="M96 158L104 170 112 158 120 170 128 158 136 170 144 158 152 170V236H96z" fill="#a8713f"/>
+<path d="M84 116Q84 78 124 76Q164 78 164 116Q164 160 124 162T84 116z" fill="#8f5a32"/><path d="M104 80L112 64 120 76 130 62 134 78z" fill="#8f5a32"/>
+<g fill="#fff"><circle cx="106" cy="114" r="13"/><circle cx="142" cy="114" r="13"/></g><g fill="#1d2340"><circle cx="111" cy="116" r="6"/><circle cx="147" cy="116" r="6"/></g><path d="M88 98L118 107M160 98L130 107" stroke="#3a1f10" stroke-width="7" stroke-linecap="round"/><path d="M110 126Q124 116 138 126Q138 142 124 158Q110 142 110 126z" fill="#f4b63f"/><path d="M112 132Q124 138 136 132" fill="none" stroke="#b97a1c" stroke-width="3"/>
+<rect y="230" width="240" height="70" fill="#a5672f"/><rect y="226" width="240" height="13" fill="#d08e4b"/><rect x="58" y="250" width="124" height="36" rx="5" fill="#3a1a1e"/><text x="120" y="276" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="700" font-size="23" letter-spacing="3" fill="#ffd98a">ADLER</text>
+<path d="M208 192h8a10 10 0 0 1 0 24h-8" fill="none" stroke="#fff" stroke-width="5"/><rect x="180" y="184" width="29" height="43" rx="3" fill="#f7c948"/><g fill="#fff"><circle cx="185" cy="184" r="8"/><circle cx="196" cy="180" r="9"/><circle cx="206" cy="185" r="7"/></g><path d="M174 206q8-7 14 0t0 10q-10 4-14-2z" fill="#5d3519"/></g>
+<rect y="258" width="240" height="42" fill="#ffab8f"/><text x="120" y="290" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="700" font-size="32" fill="#1d2340">Spy</text></g>
+<g id="a10"><g transform="scale(1 .867)"><rect width="240" height="300" fill="#2c4a7c"/><rect y="78" width="240" height="160" fill="#fbe7bd"/><path d="M0 170H240V238H0z" fill="#f1cf90"/><path d="M0 204H240M40 170V204M120 170V204M200 170V204M80 204V238M160 204V238" stroke="#fbe7bd" stroke-width="3"/>
+<rect x="98" y="18" width="130" height="42" rx="6" fill="#fff"/><text x="163" y="36" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="700" font-size="16" fill="#1d2340">ITALIAN</text><text x="163" y="54" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="700" font-size="16" fill="#c8362f">DÖNER</text>
+<path d="M134 238V196Q138 180 158 178H198Q218 182 222 200V238z" fill="#fff"/><path d="M152 130H204V158Q202 184 178 184T152 158z" fill="#e8b48a"/><path d="M148 132V118Q178 104 208 118V132z" fill="#c8362f"/><g fill="#fff"><ellipse cx="166" cy="146" rx="9" ry="10"/><ellipse cx="190" cy="146" rx="9" ry="10"/></g><g fill="#1d2340"><circle cx="161" cy="147" r="5"/><circle cx="185" cy="147" r="5"/></g><path d="M170 167Q180 174 190 165" fill="none" stroke="#7a3f2a" stroke-width="3"/><path d="M162 184L178 198L194 184V238H162z" fill="#2f8f58"/>
+<path d="M96 112V238" stroke="#7d8794" stroke-width="7"/><path d="M48 130Q96 116 146 130L122 222Q96 230 72 222z" fill="#a4562c"/><path d="M50 140Q96 154 143 140M55 158Q96 172 138 158M60 176Q96 189 133 176M65 194Q96 206 129 194M69 210Q96 220 125 210" fill="none" stroke="#d88a4a" stroke-width="7"/><path d="M62 132Q96 120 132 132" fill="none" stroke="#f0b06a" stroke-width="5"/><rect x="62" y="226" width="68" height="8" rx="4" fill="#7d8794"/>
+<g><path d="M0 78H48V102a24 14 0 0 1-48 0zM144 78H192V102a24 14 0 0 1-48 0z" fill="#2f8f58"/><path d="M48 78H96V102a24 14 0 0 1-48 0zM192 78H240V102a24 14 0 0 1-48 0z" fill="#fff"/><path d="M96 78H144V102a24 14 0 0 1-48 0z" fill="#c8362f"/></g>
+<rect y="238" width="240" height="62" fill="#c8362f"/><rect y="234" width="240" height="12" fill="#fff"/><path d="M28 288Q30 252 68 252T108 288z" fill="#e6b566"/><path d="M34 282q7-12 14 0t14 0 14 0 14 0 12 0v8H34z" fill="#58a85c"/><g fill="#fff"><circle cx="150" cy="274" r="14"/><circle cx="196" cy="274" r="14"/></g><circle cx="150" cy="274" r="10" fill="#e0463b"/><path d="M196 265q10 8 0 18q-10-10 0-18z" fill="#2f8f58"/></g>
+<rect y="258" width="240" height="42" fill="#ffab8f"/><text x="120" y="290" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="700" font-size="32" fill="#1d2340">Spy</text></g>
+<g id="a11"><g transform="scale(1 .867)"><rect width="240" height="300" fill="#f0dfae"/><rect y="236" width="240" height="64" fill="#8a8578"/><path d="M84 262L56 300M156 262L184 300" stroke="#e8e4d6" stroke-width="7"/><path d="M0 84H240" stroke="#1d2340" stroke-width="2"/><path d="M100 104L120 84L140 104" fill="none" stroke="#1d2340" stroke-width="4"/>
+<path d="M62 124Q64 104 84 104H156Q176 104 178 124L184 252H56z" fill="#2f8f66"/><rect x="78" y="112" width="84" height="22" rx="4" fill="#1d2340"/><text x="120" y="129" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="700" font-size="16" fill="#ffd45c">BEUEL</text><path d="M72 142H168L172 194H68z" fill="#bfe4ee"/><path d="M120 142V194" stroke="#2f8f66" stroke-width="5"/><path d="M58 204H182L183 222H57z" fill="#fff"/><g fill="#ffe08a"><circle cx="78" cy="234" r="9"/><circle cx="162" cy="234" r="9"/></g><rect x="72" y="250" width="96" height="14" fill="#1d2340"/></g>
+<rect y="258" width="240" height="42" fill="#9fdcc0"/><text x="120" y="290" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="700" font-size="32" fill="#1d2340">Swap</text></g>
+<g id="a12"><g transform="scale(1 .867)"><rect width="240" height="300" fill="#bfe0f5"/><path d="M0 204Q60 176 120 196T240 186V240H0z" fill="#7cc082"/>
+<path d="M112 34H186V22L214 43L186 64V52H112z" fill="#d6453d"/><path d="M206 74H132V62L104 83L132 104V92H206z" fill="#1d5f8a"/>
+<rect y="232" width="240" height="68" fill="#2f7fa8"/>
+<path d="M58 112L4 204M58 130L22 204M58 148L38 204M58 112L100 208M58 130L82 206M182 112L236 204M182 130L218 204M182 148L202 204M182 130L158 206" stroke="#4b5a75" stroke-width="3"/><path d="M182 112Q150 130 156 160T142 186" fill="none" stroke="#4b5a75" stroke-width="3"/>
+<path d="M52 104H64V262H52zM176 104H188V262H176z" fill="#2f8f66"/><path d="M44 246H72V268H44zM168 246H196V268H168z" fill="#8d8a86"/>
+<path d="M0 202H70L112 214L102 220L110 228L98 232L68 218H0z" fill="#56657d"/><path d="M240 202H170L130 218L140 223L132 232L144 236L172 218H240z" fill="#56657d"/><path d="M0 201H70L112 213M240 201H170L130 217" fill="none" stroke="#1d2340" stroke-width="5"/>
+<path d="M20 202l8 8-6 8M212 202l-8 7 7 9" fill="none" stroke="#1d2340" stroke-width="2.5"/>
+<g fill="#56657d"><path d="M116 238l10-5 5 9-9 6zM104 250l7-3 3 7-8 2zM132 252l7 1-2 8-7-3z"/></g><path d="M100 270q22-14 44 0M108 280q14-8 28 0" fill="none" stroke="#fff" stroke-width="4"/>
+<path d="M76 206V186M96 212V190M146 211V190M164 204V186" stroke="#1d2340" stroke-width="3"/><path d="M72 180L100 188V198L72 190zM142 188L168 180V190L142 198z" fill="#fff"/><path d="M72 180l9 2.600v10l-9-2.600zM90 185l10 3v10l-10-3zM142 188l9-2.800v10l-9 2.800zM160 182.500l8-2.500v10l-8 2.500z" fill="#e0463b"/>
+<path d="M0 288q15-9 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0" fill="none" stroke="#8fd0e6" stroke-width="5"/></g>
+<rect y="258" width="240" height="42" fill="#9fdcc0"/><text x="120" y="290" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="700" font-size="32" fill="#1d2340">Swap</text></g>
+<g id="a13"><rect width="240" height="300" fill="#33343f"/><path d="M0 128H240V206H0z" fill="#8c93a3"/><path d="M0 140H240V166H0z" fill="#ffe9a8"/><path d="M52 128V206M118 128V206M184 128V206" stroke="#5e6474" stroke-width="8"/><path d="M0 180H240" stroke="#c8443c" stroke-width="8"/><rect y="206" width="240" height="94" fill="#50515c"/><path d="M0 212H240" stroke="#1d1e27" stroke-width="7"/>
+<path d="M194 300V60" stroke="#d9dbe2" stroke-width="9"/><g stroke-width="15"><path d="M162 28L226 76M226 28L162 76" stroke="#fff"/><path d="M162 28L173 36M215 68L226 76M226 28L215 36M173 68L162 76" stroke="#e0463b"/></g><rect x="172" y="90" width="44" height="62" rx="10" fill="#15161d"/><circle cx="194" cy="108" r="19" fill="#ff5a4a" opacity=".35"/><circle cx="194" cy="108" r="12" fill="#ff5a4a"/><circle cx="194" cy="135" r="9" fill="#4a2a2c"/>
+<rect x="-4" y="228" width="222" height="20" fill="#fff"/><path d="M12 228h28v20H12zM68 228h28v20H68zM124 228h28v20h-28z" fill="#e0463b"/><rect x="180" y="216" width="36" height="84" rx="5" fill="#e3b23c"/></g>
+<g id="ab"><g transform="translate(-9.6 -39) scale(1.157)"><rect width="224" height="344" fill="#1d5f8a"/><path d="M-10 40q20-16 40 0t40 0 40 0 40 0 40 0 40 0M-10 70q20-16 40 0t40 0 40 0 40 0 40 0 40 0M-10 100q20-16 40 0t40 0 40 0 40 0 40 0 40 0M-10 250q20-16 40 0t40 0 40 0 40 0 40 0 40 0M-10 280q20-16 40 0t40 0 40 0 40 0 40 0 40 0M-10 310q20-16 40 0t40 0 40 0 40 0 40 0 40 0" fill="none" stroke="#5fb0d3" stroke-width="7"/>
+<circle cx="112" cy="172" r="76" fill="#f9c3d5" stroke="#fff" stroke-width="7"/><g transform="translate(112 172)"><g fill="#fff"><ellipse cy="-32" rx="22" ry="31"/><ellipse cy="-32" rx="22" ry="31" transform="rotate(72)"/><ellipse cy="-32" rx="22" ry="31" transform="rotate(144)"/><ellipse cy="-32" rx="22" ry="31" transform="rotate(216)"/><ellipse cy="-32" rx="22" ry="31" transform="rotate(288)"/></g><circle r="15" fill="#e4577f"/><circle r="6" fill="#f7c948"/></g></g></g>
+</defs></svg>
+
+<style>
+#start{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:28px 16px;text-align:center}
+#start h1{font-size:clamp(38px,9vw,60px)}
+#fan{display:flex;justify-content:center;width:min(100%,560px);padding:20px 0 10px}
+#fan .card{width:27%;margin:0 -3.5%;box-shadow:0 6px 18px #0006}
+#fan .card:nth-child(1){transform:rotate(-14deg) translateY(16%)}#fan .card:nth-child(2){transform:rotate(-7deg) translateY(3%)}#fan .card:nth-child(4){transform:rotate(7deg) translateY(3%)}#fan .card:nth-child(5){transform:rotate(14deg) translateY(16%)}
+#join,#lobby{display:grid;gap:12px;justify-items:center}#join p,#lobby p{margin:0;text-wrap:balance}#join label{font-weight:700}
+input{font:700 18px/1.2 Archivo,system-ui,sans-serif;min-height:48px;width:220px;padding:8px 14px;border:0;border-radius:12px;background:#fff;color:var(--dark);text-align:center}#code{width:120px;text-transform:uppercase}
+#rc{font:400 52px/1 'Bowlby One',Archivo,sans-serif;letter-spacing:.08em;color:var(--gold)}#err:not(:empty){background:#ff8a5c;color:var(--dark);padding:8px 14px;border-radius:10px;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+</style>
+<main id="start">
+<h1>Bonner Cabo</h1>
+<div id="fan" aria-hidden="true"></div>
+<div class="row" id="solo"><button class="b p" data-n="1">Gegen Jupp</button><button class="b" id="resume" hidden>Weiterspielen</button><button class="b p" id="friends" hidden>Mit Freunden</button><button class="b q" data-rules>Regeln</button></div>
+<div id="join" hidden>
+<label for="nick">Dein Name</label><input id="nick" maxlength="12" autocomplete="nickname">
+<div class="row"><button class="b p" id="mk">Raum erstellen</button></div>
+<label for="code">Oder Raumcode eingeben</label><div class="row"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="b" id="go">Beitreten</button></div>
+<p id="err" role="alert"></p><button class="b q" id="solo-back">Zurück</button></div>
+<div id="lobby" hidden><p>Raumcode</p><strong id="rc"></strong><p id="who"></p><div class="row"><button class="b p" id="begin">Spiel starten</button><button class="b" id="copy">Link kopieren</button></div><p id="hint" role="status"></p><button class="b q" id="out">Raum verlassen</button></div>
+</main>
+
+<style>
+#game{max-width:760px;min-height:100vh;min-height:100dvh;margin:auto;padding:8px 14px 16px;display:flex;flex-direction:column;gap:12px}
+#bar{display:flex;align-items:center;justify-content:space-between;gap:8px}#bar h1{font-size:18px}#bar button{min-height:44px;padding:8px 14px;border-radius:10px;background:var(--deep)}#bar div{display:flex;gap:8px}
+#bots{display:flex;gap:10px;justify-content:center}
+.pl{background:var(--deep);border-radius:16px;padding:8px 10px 10px}
+#bots .pl{flex:1 1 0;max-width:340px}
+.pl.on{box-shadow:0 0 0 3px var(--gold)}
+.nm{display:flex;justify-content:space-between;gap:6px;font-weight:700;font-size:15px;padding-bottom:7px}
+.nm i{font-style:normal;background:var(--gold);color:var(--dark);border-radius:6px;padding:0 6px;font-size:13px}
+.g{display:grid;grid-template-columns:repeat(4,minmax(0,70px));gap:8px;justify-content:center;align-content:start}
+#bots.many .g{grid-template-columns:repeat(2,minmax(0,62px))}#bots.many .nm{font-size:14px;flex-wrap:wrap}
+#mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:168px}
+#piles{display:flex;justify-content:center;gap:14px}
+.pile{width:min(108px,31%);text-align:center;font-size:14px}.pile .card{width:100%;margin-bottom:5px}
+.stk{position:relative;margin-bottom:5px}.stk .card{margin:0}.stk .card:nth-last-child(2){position:absolute;inset:0;z-index:-1}.stk{isolation:auto;z-index:0}
+.hole{aspect-ratio:3/4;border:2px dashed #7fa7b5;border-radius:9px;margin-bottom:5px}
+#msg{margin:0;text-align:center;font-weight:700;font-size:17px;line-height:1.35;min-height:46px;display:grid;place-items:center;text-wrap:balance}
+#btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:48px}
+#me .g{grid-template-columns:repeat(4,minmax(0,112px));gap:10px;padding-top:8px}
+table{border-collapse:collapse;margin:auto;font-variant-numeric:tabular-nums}td,th{padding:5px 12px;text-align:right}td:first-child,th:first-child{text-align:left}th{font-size:14px}tr+tr td{border-top:1px solid #ffffff30}
+dialog{max-width:560px;width:calc(100% - 28px);border:0;border-radius:18px;padding:22px;background:#fff;color:var(--dark)}dialog::backdrop{background:#0009}
+dialog h2{font-size:24px}dialog li{margin:7px 0}dialog ul{padding-left:20px}
+</style>
+<main id="game" hidden>
+<div id="bar"><h1>Bonner Cabo</h1><div><button data-rules>Regeln</button><button id="quit">Menü</button></div></div>
+<div id="bots"></div>
+<div id="mid"><div id="piles"></div><p id="msg" role="status"></p><div id="btns"></div></div>
+<div id="me" class="pl"></div>
+</main>
+
+<dialog id="rules"><h2>So geht’s</h2><ul>
+<li><b>Ziel:</b> Am Ende möglichst wenig Punkte. Jede Karte zählt ihre Zahl, 0 ist die beste und 13 die schlechteste.</li>
+<li><b>Start:</b> Beide haben vier verdeckte Karten und sehen sich zwei davon an. Merken musst du sie dir selbst.</li>
+<li><b>Dein Zug:</b> Vom Stapel ziehen, die offene Karte nehmen oder „Cabo“ rufen. Die offene Karte musst du eintauschen.</li>
+<li><b>Gleiche Karten:</b> Du darfst mehrere eigene Karten mit derselben Zahl gegen eine tauschen. Stimmt es nicht, sieht dein Gegner die Karten auch und dein Zug verfällt.</li>
+<li><b>7 und 8 (Peek):</b> eigene Karte ansehen. <b>9 und 10 (Spy):</b> fremde Karte ansehen. <b>11 und 12 (Swap):</b> eine eigene blind mit einer fremden tauschen. Das gilt nur, wenn du die Karte vom Stapel ziehst und gleich ablegst.</li>
+<li><b>Cabo:</b> Der andere ist noch einmal dran, dann wird aufgedeckt. Auch ein leerer Stapel beendet die Runde.</li>
+<li><b>Punkte:</b> Die niedrigste Summe bekommt 0, der andere seine Summe. Wer Cabo gerufen hat und nicht vorn liegt, bekommt 10 extra.</li>
+<li><b>Sonderfälle:</b> Zwei 12er und zwei 13er auf der Hand bringen dir 0 und dem anderen 50. Genau 100 Punkte fallen einmal auf 50 zurück.</li>
+<li><b>Ende:</b> Sobald jemand über 100 kommt, gewinnt die niedrigste Gesamtzahl.</li>
+</ul><button class="b p" id="close">Alles klar</button></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s), KEY='bonner-cabo-1', NAMES=['Du','Jupp'];
+const API='https://tdbsxbdzebjkaynyfagp.supabase.co/functions/v1/cabo', esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+const WHITE=[1,7,9,10];
+let G=null, run=0, pend=null, view={}, show=new Set(), mark=new Set();
+
+/* ---------- Spiellogik ---------- */
+const rnd=n=>Math.floor(Math.random()*n), any=a=>a[rnd(a.length)];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function newDeck(){const d=[];let id=0;for(let v=0;v<14;v++)for(let k=0;k<(v%13?4:2);k++)d.push({id:id++,v});return shuffle(d)}
+const sum=p=>p.cards.reduce((s,c)=>s+c.v,0);
+const knows=(p,c)=>p.know.includes(c.id);
+const learn=(p,c)=>{if(!knows(p,c))p.know.push(c.id)};
+function deal(){
+  G.deck=newDeck();G.caller=null;G.held=null;G.cur=G.round%G.pl.length;G.res=null;
+  for(const p of G.pl){p.cards=G.deck.splice(0,4);p.know=[];if(p.bot)p.cards.slice(0,2).forEach(c=>learn(p,c))}
+  G.disc=[G.deck.pop()];G.phase='peek';
+}
+/* Tauscht ids gegen Karte d. Gibt false zurück, wenn die Karten nicht gleich sind. */
+function swapIn(p,ids,d,open){
+  const old=p.cards.filter(c=>ids.includes(c.id));
+  if(old.some(c=>c.v!==old[0].v)){G.pl.forEach(q=>old.forEach(c=>learn(q,c)));G.disc.push(d);return false}
+  const at=p.cards.indexOf(old[0]);p.cards[at]=d;p.cards=p.cards.filter(c=>!old.includes(c));
+  learn(p,d);if(open)G.pl.forEach(q=>learn(q,d));
+  G.disc.push(...old);return true;
+}
+function trade(p,a,q,b){const i=p.cards.indexOf(a),j=q.cards.indexOf(b);p.cards[i]=b;q.cards[j]=a}
+function score(){
+  const s=G.pl.map(sum), kam=G.pl.findIndex(p=>p.cards.map(c=>c.v).sort((a,b)=>a-b).join()==='12,12,13,13');
+  const low=Math.min(...s), won=G.caller!==null&&s[G.caller]===low;
+  G.res=G.pl.map((p,i)=>{
+    let pts=s[i];
+    if(kam>=0)pts=i===kam?0:50;
+    else if(won)pts=i===G.caller?0:s[i];
+    else if(s[i]===low)pts=0;
+    else if(i===G.caller)pts+=10;
+    p.score+=pts;let half=false;
+    if(p.score===100&&!p.half){p.score=50;p.half=half=true}
+    return{sum:s[i],pts,half};
+  });
+  G.over=G.pl.some(p=>p.score>100);G.phase='end';
+}
+
+/* ---------- Bots: nutzen nur Karten, die sie kennen ---------- */
+const AVG=6.5;
+function bestSwap(p,v){
+  let best={gain:-99};
+  const groups={};
+  for(const c of p.cards){
+    if(knows(p,c))(groups[c.v]??=[]).push(c);
+    else if(AVG-v-.5>best.gain)best={gain:AVG-v-.5,ids:[c.id]};
+  }
+  for(const g of Object.values(groups)){const gain=g[0].v*g.length-v;if(gain>best.gain)best={gain,ids:g.map(c=>c.id)}}
+  return best;
+}
+function tradeIdea(p){
+  const mine=p.cards.filter(c=>knows(p,c)).sort((a,b)=>b.v-a.v)[0];if(!mine)return null;
+  let best=null;
+  for(const q of G.pl)if(q!==p)for(const c of q.cards){const e=knows(p,c)?c.v:AVG+.5;if(!best||e<best.e)best={q,c,e}}
+  return best&&mine.v-best.e>=2?{...best,mine,gain:mine.v-best.e}:null;
+}
+function wantsCabo(p){
+  if(G.caller!==null||p.cards.some(c=>!knows(p,c)))return false;
+  const s=sum(p), others=G.pl.filter(q=>q!==p).map(q=>q.cards.reduce((t,c)=>t+(knows(p,c)?c.v:5),0));
+  return s<=4+rnd(4)&&s<Math.min(...others);
+}
+
+/* ---------- Anzeige ---------- */
+const art=v=>`<svg viewBox="0 0 240 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#a${v}"/></svg>`;
+function card(c,{open=false,small=false,k='',label='Karte',at=''}={}){
+  const can=k&&view.ok?.includes(k), cls=['card'];
+  if(small)cls.push('sm');if(can)cls.push('can');
+  if(view.sel?.includes(c.id))cls.push('sel');if(mark.has(c.id))cls.push('mark');
+  if(open){if(WHITE.includes(c.v))cls.push('w');if(c.v===13)cls.push('r')}
+  return `<button class="${cls.join(' ')}" data-k="${k}"${at?` data-id="${c.id}" data-at="${at}"`:''} ${can?'':'disabled'} aria-label="${label}, ${open?c.v:'verdeckt'}"${view.sel?.includes(c.id)?' aria-pressed="true"':''}>${open?art(c.v)+`<b>${c.v}</b>`:art('b')}</button>`;
+}
+const ord=['erste','zweite','dritte','vierte'];
+function player(p,i){
+  const end=G.phase==='end';
+  return `<div class="nm"><span>${esc(p.name)}${G.caller===i?' <i>Cabo!</i>':''}</span><span>${p.score} P.</span></div><div class="g">${p.cards.map((c,n)=>card(c,{open:end||show.has(c.id),small:!!i,k:'c'+c.id,at:`p${i}-${n}`,label:`${i?esc(p.name):'Deine'} ${i?'Karte '+(n+1):ord[n]+' Karte'}`})).join('')}</div>`;
+}
+/* Karten fliegen sichtbar von ihrem alten zu ihrem neuen Platz */
+const calm=matchMedia('(prefers-reduced-motion:reduce)'), FLY=850;
+let lastPhase='';
+function places(){const m=new Map();for(const e of document.querySelectorAll('#game [data-id]'))m.set(+e.dataset.id,{at:e.dataset.at,r:e.getBoundingClientRect()});return m}
+function glide(el,a,b){
+  el.style.zIndex=20;
+  const an=el.animate([{transformOrigin:'0 0',transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width})`},{transformOrigin:'0 0',transform:'none'}],{duration:FLY,easing:'cubic-bezier(.45,.05,.25,1)'});
+  an.onfinish=()=>{el.style.zIndex='';if(el.dataset.ghost)el.remove()};
+}
+function fly(old){
+  const now=places();
+  for(const [id,n] of now){
+    const from=old.get(id)||(n.at==='held'?old.get(-1):null);
+    if(from&&from.at!==n.at&&from.r.width)glide(document.querySelector(`#game [data-id="${id}"]`),from.r,n.r);
+  }
+  const pile=now.get(G.disc.at(-1)?.id);if(!pile)return;
+  for(const c of G.disc.slice(0,-1)){
+    const from=old.get(c.id);if(!from||from.at[0]!=='p'||now.has(c.id))continue;
+    const t=document.createElement('div');t.innerHTML=card(c,{open:true});
+    const g=t.firstChild;g.dataset.ghost=1;g.style.cssText=`position:fixed;left:${pile.r.left}px;top:${pile.r.top}px;width:${pile.r.width}px`;
+    document.body.append(g);glide(g,from.r,pile.r);
+  }
+}
+function render(){
+  const old=!calm.matches&&G.phase==='turn'&&lastPhase==='turn'?places():null;lastPhase=G.phase;
+  const foc=document.activeElement?.dataset?.k;
+  $('#bots').className=G.pl.length>2?'many':'';$('#bots').innerHTML=G.pl.slice(1).map((p,i)=>`<section class="pl${G.phase==='turn'&&G.cur===i+1?' on':''}">${player(p,i+1)}</section>`).join('');
+  $('#me').className='pl'+(G.phase==='turn'&&G.cur===0?' on':'');$('#me').innerHTML=player(G.pl[0],0);
+  const top=G.disc.at(-1), under=G.disc.at(-2);
+  $('#piles').innerHTML=G.phase==='end'?table():
+    `<div class="pile">${G.deck.length?card({id:-1},{k:'deck',at:'deck',label:'Nachziehstapel'}):'<div class="hole"></div>'}Stapel (${G.deck.length})</div>`+
+    (G.held?`<div class="pile">${card(G.held,{open:G.cur===0||G.heldOpen,at:'held',label:'Gezogene Karte'})}Gezogen</div>`:'')+
+    `<div class="pile">${top?`<div class="stk">${under?card(under,{open:true,label:'Darunter'}):''}${card(top,{open:true,k:'disc',at:'disc',label:'Ablage'})}</div>`:'<div class="hole"></div>'}Ablage</div>`;
+  $('#msg').textContent=view.msg||'';
+  $('#btns').innerHTML=(view.btn||[]).map(([k,t,p,off])=>`<button class="b ${p?'p':''}" data-k="${k}" ${off?'disabled':''}>${t}</button>`).join('');
+  if(foc)document.querySelector(`[data-k="${foc}"]:not(:disabled)`)?.focus();
+  if(old)fly(old);
+}
+function table(){
+  return `<table><tr><th>Runde ${G.round+1}</th><th>Karten</th><th>Punkte</th><th>Gesamt</th></tr>${G.pl.map((p,i)=>`<tr><td>${esc(p.name)}</td><td>${G.res[i].sum}</td><td>+${G.res[i].pts}</td><td><b>${p.score}</b></td></tr>`).join('')}</table>`;
+}
+const ask=o=>new Promise(r=>{view=o;pend=r;render()});
+const say=(msg,ms=1300)=>{view={msg};render();const t=run;return new Promise(r=>setTimeout(()=>{if(t===run)r()},ms))};
+const cardOf=k=>{const id=+k.slice(1);for(const p of G.pl)for(const c of p.cards)if(c.id===id)return{p,c}};
+const keys=ps=>ps.flatMap(p=>p.cards.map(c=>'c'+c.id));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch{}}
+function load(){try{const g=JSON.parse(localStorage.getItem(KEY));return g?.pl.length===2?g:null}catch{return null}}
+
+/* ---------- Dein Zug ---------- */
+async function peekStart(){
+  const me=G.pl[0];
+  while(show.size<2){
+    const k=await ask({msg:show.size?'Und noch eine zweite.':'Tippe zwei deiner Karten an, um sie dir anzusehen.',ok:keys([me]).filter(k=>!show.has(+k.slice(1)))});
+    show.add(cardOf(k).c.id);
+  }
+  await ask({msg:'Gut merken, gleich sind sie wieder verdeckt.',btn:[['ok','Gemerkt',1]]});
+  me.cards.filter(c=>show.has(c.id)).forEach(c=>learn(me,c));show.clear();
+}
+async function myTurn(){
+  const me=G.pl[0];
+  for(;;){
+    const last=G.caller!==null;
+    const k=await ask({msg:last?`${G.pl[G.caller].name} hat Cabo gerufen. Dein letzter Zug!`:'Du bist dran: Stapel oder offene Karte?',ok:['deck','disc'],btn:last?[]:[['cabo','Cabo rufen']]});
+    if(k==='cabo'){G.caller=0;await say('Du rufst Cabo! Jupp ist noch einmal dran.',1800);return}
+    const open=k==='disc';G.held=open?G.disc.pop():G.deck.pop();
+    let sel=[];const v=G.held.v, act=!open&&v>=7&&v<=12;
+    for(;;){
+      const what=v<9?'eigene Karte ansehen':v<11?'fremde Karte ansehen':'blind tauschen';
+      const x=await ask({sel,ok:keys([me]),
+        msg:sel.length>1?'Mehrere gehen nur, wenn alle dieselbe Zahl haben.':act?`Eine ${v}. Eintauschen, ${what} oder ablegen?`:`Eine ${v}. Welche Karte soll dafür weg? Bei gleichen alle antippen.`,
+        btn:[['swap',sel.length>1?`${sel.length} Karten tauschen`:'Tauschen',1,!sel.length],open?['back','Zurücklegen']:act?['act',v<9?'Eigene Karte ansehen':v<11?'Fremde Karte ansehen':'Blind tauschen']:['drop','Ablegen'],...(act?[['drop','Ablegen']]:[])]});
+      if(x[0]==='c'){const id=+x.slice(1);sel=sel.includes(id)?sel.filter(i=>i!==id):[...sel,id];continue}
+      const d=G.held;
+      if(x==='back'){G.disc.push(d);G.held=null;break}
+      G.held=null;
+      if(x==='drop'){G.disc.push(d);return}
+      if(x==='act'){G.disc.push(d);await myAction(v);return}
+      const n=sel.length;
+      if(swapIn(me,sel,d,open)){mark.add(d.id);await say(n>1?`Stark, ${n} Karten auf einmal weg!`:`Getauscht: Du hast eine ${G.disc.at(-1).v} abgelegt.`,1900);mark.clear()}
+      else{sel.forEach(i=>show.add(i));await ask({msg:'Die Karten sind nicht gleich. Jupp hat sie auch gesehen, dein Zug ist vorbei.',btn:[['ok','Weiter',1]]});show.clear()}
+      return;
+    }
+  }
+}
+async function myAction(v){
+  const me=G.pl[0], bots=G.pl.slice(1);
+  if(v<11){
+    const k=await ask({msg:v<9?'Welche eigene Karte willst du ansehen?':'Welche fremde Karte willst du ansehen?',ok:keys(v<9?[me]:bots)});
+    const{p,c}=cardOf(k);show.add(c.id);learn(me,c);
+    await ask({msg:`${p===me?'Hier liegt':p.name+' hat dort'} eine ${c.v}.`,btn:[['ok','Gemerkt',1]]});show.clear();return;
+  }
+  const a=await ask({msg:'Welche eigene Karte gibst du ab?',ok:keys([me]),btn:[['no','Doch nicht']]});if(a==='no')return;
+  const A=cardOf(a);
+  const b=await ask({msg:'Und welche fremde Karte nimmst du dafür?',sel:[A.c.id],ok:keys(bots),btn:[['no','Doch nicht']]});if(b==='no')return;
+  const B=cardOf(b);mark=new Set([A.c.id,B.c.id]);trade(me,A.c,B.p,B.c);await say(`Getauscht mit ${B.p.name}.`,2100);mark.clear();
+}
+
+/* ---------- Zug der Bots ---------- */
+async function botSwap(p,ids,open){
+  const n=ids.length, i=p.cards.findIndex(c=>c.id===ids[0]);
+  mark=new Set(ids);await say(n>1?`${p.name} legt ${n} gleiche Karten ab.`:`${p.name} tauscht seine ${ord[i]} Karte aus.`,1200);
+  const d=G.held;G.held=null;G.heldOpen=false;swapIn(p,ids,d,open);
+  mark=new Set([d.id]);await say(n>1?`Es waren ${n}-mal die ${G.disc.at(-1).v}.`:`Abgelegt hat er eine ${G.disc.at(-1).v}.`,2000);mark.clear();
+}
+async function botTurn(p){
+  const N=p.name;await say(`${N} ist dran …`,900);
+  if(wantsCabo(p)){G.caller=G.cur;await say(`${N} ruft Cabo! Du bist noch einmal dran.`,2200);return}
+  const top=G.disc.at(-1), t=top?bestSwap(p,top.v):{gain:-99};
+  if(top&&(t.gain>=5||(top.v<=3&&t.gain>=2))){
+    G.held=G.disc.pop();G.heldOpen=true;await say(`${N} nimmt die offene ${top.v}.`);
+    await botSwap(p,t.ids,true);return;
+  }
+  const d=G.held=G.deck.pop();await say(`${N} zieht vom Stapel.`,1100);
+  const b=bestSwap(p,d.v), v=d.v, blind=p.cards.filter(c=>!knows(p,c)), idea=v>10&&v<13?tradeIdea(p):null;
+  const foreign=G.pl.filter(q=>q!==p).flatMap(q=>q.cards.map((c,n)=>({q,c,n}))).filter(x=>!knows(p,x.c));
+  const worth=v===7||v===8?(blind.length?2:0):v===9||v===10?(foreign.length?1:0):idea?idea.gain:0;
+  if(b.gain>worth){await botSwap(p,b.ids,false);return}
+  G.held=null;
+  G.disc.push(d);
+  if(!worth){await say(`${N} legt die ${v} ab.`,1100);return}
+  if(v<9){const c=any(blind);learn(p,c);mark.add(c.id);await say(`${N} sieht sich eine eigene Karte an.`)}
+  else if(v<11){const x=any(foreign);learn(p,x.c);mark.add(x.c.id);await say(x.q.bot?`${N} sieht sich eine Karte von ${x.q.name} an.`:`${N} sieht sich deine ${ord[x.n]} Karte an.`,1900)}
+  else{
+    mark=new Set([idea.mine.id,idea.c.id]);
+    await say(`${N} tauscht seine ${ord[p.cards.indexOf(idea.mine)]} Karte mit deiner ${ord[idea.q.cards.indexOf(idea.c)]}n!`,1700);
+    trade(p,idea.mine,idea.q,idea.c);await say('Die beiden markierten Karten sind getauscht.',2300);
+  }
+  mark.clear();
+}
+
+/* ---------- Ablauf ---------- */
+async function play(){
+  const t=++run;show.clear();mark.clear();G.held=null;
+  $('#start').hidden=true;$('#game').hidden=false;scrollTo(0,0);
+  for(;;){
+    if(G.phase==='peek'){save();await peekStart();if(t!==run)return;G.phase='turn'}
+    while(G.phase==='turn'){
+      if(G.caller===G.cur||!G.deck.length){score();break}
+      save();
+      if(G.cur)await botTurn(G.pl[G.cur]);else await myTurn();
+      if(t!==run)return;
+      G.cur=(G.cur+1)%G.pl.length;
+    }
+    save();
+    const best=Math.min(...G.pl.map(p=>p.score)), win=G.pl.filter(p=>p.score===best).map(p=>p.name);
+    const half=G.pl.filter((p,i)=>G.res[i].half).map(p=>p.name);
+    const zero=G.pl.filter((p,i)=>G.res[i].pts===0).map(p=>p.name).join(' und ');
+    const msg=G.over?(win.length>1?`Gleichstand: ${win.join(' und ')} gewinnen!`:win[0]==='Du'?'Du gewinnst das Spiel!':`${win[0]} gewinnt das Spiel.`):
+      `0 Punkte in dieser Runde: ${zero}.`+(half.length?` Genau 100, zurück auf 50: ${half.join(' und ')}.`:'');
+    await ask({msg,btn:[['ok',G.over?'Neues Spiel':'Nächste Runde',1]]});if(t!==run)return;
+    if(G.over){G.pl.forEach(p=>{p.score=0;p.half=false});G.round=0;G.over=false}else G.round++;
+    deal();
+  }
+}
+function menu(){run++;pend=null;stopOnline();$('#game').hidden=true;$('#start').hidden=false;panel('solo');$('#resume').hidden=!load()}
+
+/* ---------- Online mit Freunden: Regeln und Karten liegen auf dem Server ---------- */
+const NET='bonner-cabo-raum';
+let net=null, pick=[], busy=false, timer=0;
+function panel(id){for(const x of['solo','join','lobby'])$('#'+x).hidden=x!==id;$('#friends').hidden=!API;$('#err').textContent=''}
+function room(x){try{if(x)localStorage.setItem(NET,JSON.stringify(x));else if(x===null)localStorage.removeItem(NET);return JSON.parse(localStorage.getItem(NET))}catch{return null}}
+function stopOnline(){net=null;clearTimeout(timer);busy=false}
+async function post(b){const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});return r.json()}
+async function enter(b){
+  if(busy)return;busy=true;$('#err').textContent='';
+  try{const r=await post(b);if(!r.ok)throw r.error||'Das hat nicht geklappt.';
+    run++;net={code:r.code,token:r.token,v:0};room({code:r.code,token:r.token});history.replaceState(null,'','#'+r.code);busy=false;take(r);beat()}
+  catch(e){busy=false;$('#err').textContent=typeof e==='string'?e:'Keine Verbindung. Bist du online?'}
+}
+async function send(b){
+  if(busy||!net)return;busy=true;const me=net;if(!$('#game').hidden){view={...view,ok:[],btn:[]};render()}
+  try{const r=await post({...b,code:me.code,token:me.token});if(net!==me)return;busy=false;
+    if(r.ok)take(r);else{pick=[];me.note=r.error;me.v=0;paint();beat(200)}}
+  catch{if(net!==me)return;busy=false;me.note='Keine Verbindung. Versuch es noch einmal.';paint()}
+}
+function beat(ms=1300){
+  clearTimeout(timer);const me=net;
+  timer=setTimeout(async()=>{
+    if(net!==me||!me)return;
+    if(!busy&&!document.hidden)try{const r=await post({a:'state',code:me.code,token:me.token,v:me.v});
+      if(net!==me)return;
+      if(!r.ok&&r.error){room(null);menu();panel('join');$('#err').textContent=r.error;return}
+      if(!busy&&r.g&&r.v>=me.v){if(me.off){me.off=false;me.note=''}take(r)}else if(me.off&&r.ok){me.off=false;me.note='';paint()}
+    }catch{if(net===me&&!me.off){me.off=true;me.note='Verbindung unterbrochen, ich versuche es weiter …';if(!busy)paint()}}
+    if(net===me)beat();
+  },ms);
+}
+function take(r){
+  if(!r.g){room(null);menu();return}
+  if(r.v!==net.v){pick=[];net.note=''}net.v=r.v;net.g=r.g;paint();
+}
+function story(){
+  const g=net.g, e=g.ev;if(!e)return'';
+  const N=e.p===null?e.name:g.pl[e.p]?.name, ich=e.p===0, wem=e.q===0?'dir':g.pl[e.q]?.name;
+  switch(e.t){
+    case'weg':return`${N} hat das Spiel verlassen.`;
+    case'draw':return ich?'':`${N} zieht vom Stapel.`;
+    case'take':return ich?'':`${N} nimmt die offene ${e.v}.`;
+    case'back':return ich?'':`${N} legt die Karte zurück.`;
+    case'drop':return`${ich?'Du legst':N+' legt'} die ${e.v} ab.`;
+    case'swap':return e.k>1?`${ich?'Du legst':N+' legt'} ${e.k}-mal die ${e.v} ab!`:`${ich?'Du tauschst':N+' tauscht'} die ${ord[e.at]} Karte aus und ${ich?'legst':'legt'} eine ${e.v} ab.`;
+    case'miss':return`${ich?'Deine Karten waren':'Bei '+N+' waren die Karten'} nicht gleich: ${e.vals.join(', ')}.`;
+    case'act':return ich?'':`${N} nutzt die ${e.v}.`;
+    case'look':return ich?'':e.q===0?`${N} sieht sich deine ${ord[e.at]} Karte an.`:e.q===e.p?`${N} sieht sich eine eigene Karte an.`:`${N} sieht sich eine Karte von ${wem} an.`;
+    case'trade':return`${ich?'Du tauschst':N+' tauscht'} blind mit ${wem}${e.q===0?`: deine ${ord[e.at2]} Karte`:''}.`;
+    case'skip':return ich?'':`${N} tauscht doch nicht.`;
+    case'cabo':return`${ich?'Du rufst':N+' ruft'} Cabo!`;
+  }return'';
+}
+function paint(){
+  const g=net.g;pend=null;
+  if(g.phase==='lobby'){
+    $('#game').hidden=true;$('#start').hidden=false;panel('lobby');$('#rc').textContent=g.code;
+    $('#who').textContent=`Dabei (${g.pl.length} von 4): ${g.pl.map((p,i)=>i?p.name:p.name+' (du)').join(', ')}`;
+    $('#begin').hidden=!g.host;$('#begin').disabled=g.pl.length<2;
+    $('#hint').textContent=net.note||(g.host?(g.pl.length<2?'Schick den Link an deine Freunde.':'Alle da? Dann los.'):'Warte, bis das Spiel gestartet wird.');return;
+  }
+  G={phase:g.phase,round:g.round,cur:g.cur,caller:g.caller,deck:{length:g.left},disc:g.disc,held:g.held,heldOpen:g.heldOpen,res:g.res,over:g.over,pl:g.pl.map((p,i)=>({...p,name:i?p.name:'Du',bot:!!i}))};
+  $('#start').hidden=true;$('#game').hidden=false;
+  const me=G.pl[0], others=G.pl.slice(1), mine=keys([me]), foe=keys(others);
+  show=new Set(G.phase==='end'?[]:G.pl.flatMap(p=>p.cards).filter(c=>c.v!==undefined).map(c=>c.id));
+  mark=new Set(G.phase==='turn'?g.ev?.ids||[]:[]);
+  let msg='', ok=[], btn=[], on=()=>{};
+  const seen=me.cards.filter(c=>show.has(c.id)), tog=k=>{const id=+k.slice(1);pick=pick.includes(id)?pick.filter(i=>i!==id):[...pick,id]};
+  if(G.phase==='peek'){
+    if(me.ready)msg=`Warte auf ${others.filter(p=>!p.ready).map(p=>p.name).join(' und ')} …`;
+    else if(seen.length===2){msg='Gut merken, gleich sind sie wieder verdeckt.';btn=[['ok','Gemerkt',1]];on=()=>send({a:'ready'})}
+    else{msg=pick.length?'Und noch eine zweite.':'Tippe zwei deiner Karten an, um sie dir anzusehen.';ok=mine;on=k=>{tog(k);if(pick.length===2)send({a:'peek',ids:pick});else paint()}}
+  }else if(G.phase==='end'){
+    const low=Math.min(...G.pl.map(p=>p.score)), win=G.pl.filter(p=>p.score===low).map(p=>p.name);
+    msg=G.over?(win.length>1?`Gleichstand: ${win.join(' und ')} gewinnen!`:win[0]==='Du'?'Du gewinnst das Spiel!':`${win[0]} gewinnt das Spiel.`):`0 Punkte in dieser Runde: ${G.pl.filter((p,i)=>G.res[i].pts===0).map(p=>p.name).join(' und ')}.`;
+    btn=[['ok',G.over?'Neues Spiel':'Nächste Runde',1]];on=()=>send({a:'next'});
+  }else if(G.cur!==0){msg=`${story()} ${g.ev&&g.ev.p===G.cur&&g.ev.t!=='cabo'?'':G.pl[G.cur].name+' ist dran.'}`}
+  else if(g.step==='start'){
+    const last=G.caller!==null;msg=`${story()} ${last?'Dein letzter Zug!':'Du bist dran.'}`;ok=G.disc.length?['deck','disc']:['deck'];btn=last?[]:[['cabo','Cabo rufen']];
+    on=k=>send({a:k==='deck'?'draw':k==='disc'?'take':'cabo'});
+  }else if(g.step==='held'){
+    const v=G.held.v, act=!G.heldOpen&&v>=7&&v<=12, n=pick.length;ok=mine;
+    msg=n>1?'Mehrere gehen nur, wenn alle dieselbe Zahl haben.':act?`Eine ${v}. Eintauschen, ${v<9?'eigene Karte ansehen':v<11?'fremde Karte ansehen':'blind tauschen'} oder ablegen?`:`Eine ${v}. Welche Karte soll dafür weg? Bei gleichen alle antippen.`;
+    btn=[['swap',n>1?`${n} Karten tauschen`:'Tauschen',1,!n],...(G.heldOpen?[['back','Zurücklegen']]:act?[['act',v<9?'Eigene Karte ansehen':v<11?'Fremde Karte ansehen':'Blind tauschen'],['drop','Ablegen']]:[['drop','Ablegen']])];
+    on=k=>{if(k[0]==='c'){tog(k);paint()}else send(k==='swap'?{a:'swap',ids:pick}:{a:k})};
+  }else if(g.step==='own'||g.step==='spy'){msg=g.step==='own'?'Welche eigene Karte willst du ansehen?':'Welche fremde Karte willst du ansehen?';ok=g.step==='own'?mine:foe;on=k=>send({a:'look',id:+k.slice(1)})}
+  else if(g.step==='looked'){const p=G.pl[g.ev.q], c=p?.cards.find(c=>c.id===g.ev.ids[0]);msg=`${g.ev.q?p.name+' hat dort':'Hier liegt'} eine ${c?.v}.`;btn=[['ok','Gemerkt',1]];on=()=>send({a:'done'})}
+  else if(g.step==='trade'){
+    msg=pick.length?'Und welche fremde Karte nimmst du dafür?':'Welche eigene Karte gibst du ab?';ok=pick.length?foe:mine;btn=[['no','Doch nicht']];
+    on=k=>{if(k==='no')send({a:'skip'});else if(!pick.length){tog(k);paint()}else send({a:'trade',id:pick[0],von:+k.slice(1)})};
+  }
+  const lahm=G.phase==='turn'?G.cur&&G.pl[G.cur]:G.phase==='peek'&&me.ready&&others.find(p=>!p.ready);
+  if(g.idle&&lahm){btn=[...btn,['kick',`Ohne ${esc(lahm.name)} weiterspielen`]];const f=on;on=k=>k==='kick'?send({a:'kick'}):f(k)}
+  view={msg:net.note||msg.trim(),ok,btn,sel:pick};pend=on;render();
+}
+$('#fan').innerHTML=[8,10,0,9,12].map(v=>`<div class="card${WHITE.includes(v)?' w':''}">${art(v)}<b>${v}</b></div>`).join('');
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.n){G={pl:NAMES.slice(0,+b.dataset.n+1).map((name,i)=>({name,bot:!!i,score:0,half:false,cards:[],know:[]})),round:0,over:false};deal();play()}
+  else if('rules' in b.dataset)$('#rules').showModal();
+  else if(b.id==='close')$('#rules').close();
+  else if(b.id==='quit')menu();
+  else if(b.id==='friends'){panel('join');$('#nick').focus()}
+  else if(b.id==='solo-back')panel('solo');
+  else if(b.id==='mk')enter({a:'create',name:$('#nick').value});
+  else if(b.id==='go')enter({a:'join',name:$('#nick').value,code:$('#code').value});
+  else if(b.id==='begin')send({a:'start'});
+  else if(b.id==='copy'){const u=location.href.split('#')[0]+'#'+net.code;navigator.clipboard?.writeText(u).then(()=>{$('#hint').textContent='Link kopiert.'},()=>{$('#hint').textContent=u})}
+  else if(b.id==='out'){send({a:'leave'});}
+  else if(b.id==='resume'){G=load();if(G)play()}
+  else if(b.dataset.k&&pend){const r=pend;pend=null;r(b.dataset.k)}
+});
+menu();
+if(API){
+  const code=location.hash.slice(1).toUpperCase(), alt=room();
+  if(alt&&(!code||alt.code===code)&&alt.token){net={...alt,v:0};post({a:'state',code:alt.code,token:alt.token}).then(r=>{if(r.ok){take(r);beat()}else{room(null);stopOnline();if(code){panel('join');$('#code').value=code}}},()=>stopOnline())}
+  else if(/^[A-Z]{4}$/.test(code)){panel('join');$('#code').value=code}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&net)beat(0)});
+}
+}
+</script>
+</body></html>

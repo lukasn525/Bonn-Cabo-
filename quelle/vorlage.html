@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bonner Cabo</title>
+<meta name="claude:search" content="Ein Kartenspiel im Stil von Cabo mit gezeichneten Bonner Motiven auf Karten von 0 bis 13. Man spielt im Browser gegen einen Computergegner, merkt sich verdeckte Karten, tauscht und ruft Cabo. Blaugrüner Spieltisch, bunte flächige Karten. Auch bekannt als Golf- oder Cambio-Variante, Memory-Kartenspiel.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Bowlby+One&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1f4a5c;--deep:#153644;--ink:#fff;--gold:#ffd45c;--dark:#1d2340}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font:400 30px/1.1 'Bowlby One',Archivo,sans-serif;margin:0}
+button{font:700 16px/1.2 Archivo,system-ui,sans-serif;color:inherit;border:0;cursor:pointer}
+button:disabled{cursor:default}
+:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+.b{min-height:48px;padding:10px 20px;border-radius:12px;background:#fff;color:var(--dark)}
+.b.p{background:var(--gold)}.b.q{background:var(--deep);color:#fff}.b:disabled{opacity:.45}
+[hidden]{display:none!important}
+.card{position:relative;display:block;aspect-ratio:3/4;padding:0;border-radius:9%/7%;background:#fff;overflow:hidden;container-type:inline-size;transition:transform .18s,box-shadow .18s}
+.card svg{position:absolute;inset:3.5%;width:93%;height:93%;border-radius:6%/5%;display:block}
+.card b{position:absolute;left:8%;top:3%;font:400 24cqw/1.3 'Bowlby One',Archivo,sans-serif;color:var(--dark)}
+.card.w b{color:#fff}.card.r b{color:#ff7a6b}
+.sm.card b{left:0;top:0;font-size:36cqw;line-height:1.25;padding:0 7cqw;background:#fff;color:var(--dark);border-radius:0 0 12cqw 0}
+.can{box-shadow:0 0 0 3px var(--gold)}.can:hover{transform:translateY(-3px)}
+.sel{transform:translateY(-10px)!important;box-shadow:0 0 0 5px var(--gold)}
+.mark{box-shadow:0 0 0 5px #ff8a5c}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+/*ART*/
+</defs></svg>
+
+<style>
+#start{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:28px 16px;text-align:center}
+#start h1{font-size:clamp(38px,9vw,60px)}
+#fan{display:flex;justify-content:center;width:min(100%,560px);padding:20px 0 10px}
+#fan .card{width:27%;margin:0 -3.5%;box-shadow:0 6px 18px #0006}
+#fan .card:nth-child(1){transform:rotate(-14deg) translateY(16%)}#fan .card:nth-child(2){transform:rotate(-7deg) translateY(3%)}#fan .card:nth-child(4){transform:rotate(7deg) translateY(3%)}#fan .card:nth-child(5){transform:rotate(14deg) translateY(16%)}
+#join,#lobby{display:grid;gap:12px;justify-items:center}#join p,#lobby p{margin:0;text-wrap:balance}#join label{font-weight:700}
+input{font:700 18px/1.2 Archivo,system-ui,sans-serif;min-height:48px;width:220px;padding:8px 14px;border:0;border-radius:12px;background:#fff;color:var(--dark);text-align:center}#code{width:120px;text-transform:uppercase}
+#rc{font:400 52px/1 'Bowlby One',Archivo,sans-serif;letter-spacing:.08em;color:var(--gold)}#err:not(:empty){background:#ff8a5c;color:var(--dark);padding:8px 14px;border-radius:10px;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+</style>
+<main id="start">
+<h1>Bonner Cabo</h1>
+<div id="fan" aria-hidden="true"></div>
+<div class="row" id="solo"><button class="b p" data-n="1">Gegen Jupp</button><button class="b" id="resume" hidden>Weiterspielen</button><button class="b p" id="friends" hidden>Mit Freunden</button><button class="b q" data-rules>Regeln</button></div>
+<div id="join" hidden>
+<label for="nick">Dein Name</label><input id="nick" maxlength="12" autocomplete="nickname">
+<div class="row"><button class="b p" id="mk">Raum erstellen</button></div>
+<label for="code">Oder Raumcode eingeben</label><div class="row"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="b" id="go">Beitreten</button></div>
+<p id="err" role="alert"></p><button class="b q" id="solo-back">Zurück</button></div>
+<div id="lobby" hidden><p>Raumcode</p><strong id="rc"></strong><p id="who"></p><div class="row"><button class="b p" id="begin">Spiel starten</button><button class="b" id="copy">Link kopieren</button></div><p id="hint" role="status"></p><button class="b q" id="out">Raum verlassen</button></div>
+</main>
+
+<style>
+#game{max-width:760px;min-height:100vh;min-height:100dvh;margin:auto;padding:8px 14px 16px;display:flex;flex-direction:column;gap:12px}
+#bar{display:flex;align-items:center;justify-content:space-between;gap:8px}#bar h1{font-size:18px}#bar button{min-height:44px;padding:8px 14px;border-radius:10px;background:var(--deep)}#bar div{display:flex;gap:8px}
+#bots{display:flex;gap:10px;justify-content:center}
+.pl{background:var(--deep);border-radius:16px;padding:8px 10px 10px}
+#bots .pl{flex:1 1 0;max-width:340px}
+.pl.on{box-shadow:0 0 0 3px var(--gold)}
+.nm{display:flex;justify-content:space-between;gap:6px;font-weight:700;font-size:15px;padding-bottom:7px}
+.nm i{font-style:normal;background:var(--gold);color:var(--dark);border-radius:6px;padding:0 6px;font-size:13px}
+.g{display:grid;grid-template-columns:repeat(4,minmax(0,70px));gap:8px;justify-content:center;align-content:start}
+#bots.many .g{grid-template-columns:repeat(2,minmax(0,62px))}#bots.many .nm{font-size:14px;flex-wrap:wrap}
+#mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:168px}
+#piles{display:flex;justify-content:center;gap:14px}
+.pile{width:min(108px,31%);text-align:center;font-size:14px}.pile .card{width:100%;margin-bottom:5px}
+.stk{position:relative;margin-bottom:5px}.stk .card{margin:0}.stk .card:nth-last-child(2){position:absolute;inset:0;z-index:-1}.stk{isolation:auto;z-index:0}
+.hole{aspect-ratio:3/4;border:2px dashed #7fa7b5;border-radius:9px;margin-bottom:5px}
+#msg{margin:0;text-align:center;font-weight:700;font-size:17px;line-height:1.35;min-height:46px;display:grid;place-items:center;text-wrap:balance}
+#btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:48px}
+#me .g{grid-template-columns:repeat(4,minmax(0,112px));gap:10px;padding-top:8px}
+table{border-collapse:collapse;margin:auto;font-variant-numeric:tabular-nums}td,th{padding:5px 12px;text-align:right}td:first-child,th:first-child{text-align:left}th{font-size:14px}tr+tr td{border-top:1px solid #ffffff30}
+dialog{max-width:560px;width:calc(100% - 28px);border:0;border-radius:18px;padding:22px;background:#fff;color:var(--dark)}dialog::backdrop{background:#0009}
+dialog h2{font-size:24px}dialog li{margin:7px 0}dialog ul{padding-left:20px}
+</style>
+<main id="game" hidden>
+<div id="bar"><h1>Bonner Cabo</h1><div><button data-rules>Regeln</button><button id="quit">Menü</button></div></div>
+<div id="bots"></div>
+<div id="mid"><div id="piles"></div><p id="msg" role="status"></p><div id="btns"></div></div>
+<div id="me" class="pl"></div>
+</main>
+
+<dialog id="rules"><h2>So geht’s</h2><ul>
+<li><b>Ziel:</b> Am Ende möglichst wenig Punkte. Jede Karte zählt ihre Zahl, 0 ist die beste und 13 die schlechteste.</li>
+<li><b>Start:</b> Beide haben vier verdeckte Karten und sehen sich zwei davon an. Merken musst du sie dir selbst.</li>
+<li><b>Dein Zug:</b> Vom Stapel ziehen, die offene Karte nehmen oder „Cabo“ rufen. Die offene Karte musst du eintauschen.</li>
+<li><b>Gleiche Karten:</b> Du darfst mehrere eigene Karten mit derselben Zahl gegen eine tauschen. Stimmt es nicht, sieht dein Gegner die Karten auch und dein Zug verfällt.</li>
+<li><b>7 und 8 (Peek):</b> eigene Karte ansehen. <b>9 und 10 (Spy):</b> fremde Karte ansehen. <b>11 und 12 (Swap):</b> eine eigene blind mit einer fremden tauschen. Das gilt nur, wenn du die Karte vom Stapel ziehst und gleich ablegst.</li>
+<li><b>Cabo:</b> Der andere ist noch einmal dran, dann wird aufgedeckt. Auch ein leerer Stapel beendet die Runde.</li>
+<li><b>Punkte:</b> Die niedrigste Summe bekommt 0, der andere seine Summe. Wer Cabo gerufen hat und nicht vorn liegt, bekommt 10 extra.</li>
+<li><b>Sonderfälle:</b> Zwei 12er und zwei 13er auf der Hand bringen dir 0 und dem anderen 50. Genau 100 Punkte fallen einmal auf 50 zurück.</li>
+<li><b>Ende:</b> Sobald jemand über 100 kommt, gewinnt die niedrigste Gesamtzahl.</li>
+</ul><button class="b p" id="close">Alles klar</button></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s), KEY='bonner-cabo-1', NAMES=['Du','Jupp'];
+const API='/*API*/', esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+const WHITE=[1,7,9,10];
+let G=null, run=0, pend=null, view={}, show=new Set(), mark=new Set();
+
+/* ---------- Spiellogik ---------- */
+const rnd=n=>Math.floor(Math.random()*n), any=a=>a[rnd(a.length)];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function newDeck(){const d=[];let id=0;for(let v=0;v<14;v++)for(let k=0;k<(v%13?4:2);k++)d.push({id:id++,v});return shuffle(d)}
+const sum=p=>p.cards.reduce((s,c)=>s+c.v,0);
+const knows=(p,c)=>p.know.includes(c.id);
+const learn=(p,c)=>{if(!knows(p,c))p.know.push(c.id)};
+function deal(){
+  G.deck=newDeck();G.caller=null;G.held=null;G.cur=G.round%G.pl.length;G.res=null;
+  for(const p of G.pl){p.cards=G.deck.splice(0,4);p.know=[];if(p.bot)p.cards.slice(0,2).forEach(c=>learn(p,c))}
+  G.disc=[G.deck.pop()];G.phase='peek';
+}
+/* Tauscht ids gegen Karte d. Gibt false zurück, wenn die Karten nicht gleich sind. */
+function swapIn(p,ids,d,open){
+  const old=p.cards.filter(c=>ids.includes(c.id));
+  if(old.some(c=>c.v!==old[0].v)){G.pl.forEach(q=>old.forEach(c=>learn(q,c)));G.disc.push(d);return false}
+  const at=p.cards.indexOf(old[0]);p.cards[at]=d;p.cards=p.cards.filter(c=>!old.includes(c));
+  learn(p,d);if(open)G.pl.forEach(q=>learn(q,d));
+  G.disc.push(...old);return true;
+}
+function trade(p,a,q,b){const i=p.cards.indexOf(a),j=q.cards.indexOf(b);p.cards[i]=b;q.cards[j]=a}
+function score(){
+  const s=G.pl.map(sum), kam=G.pl.findIndex(p=>p.cards.map(c=>c.v).sort((a,b)=>a-b).join()==='12,12,13,13');
+  const low=Math.min(...s), won=G.caller!==null&&s[G.caller]===low;
+  G.res=G.pl.map((p,i)=>{
+    let pts=s[i];
+    if(kam>=0)pts=i===kam?0:50;
+    else if(won)pts=i===G.caller?0:s[i];
+    else if(s[i]===low)pts=0;
+    else if(i===G.caller)pts+=10;
+    p.score+=pts;let half=false;
+    if(p.score===100&&!p.half){p.score=50;p.half=half=true}
+    return{sum:s[i],pts,half};
+  });
+  G.over=G.pl.some(p=>p.score>100);G.phase='end';
+}
+
+/* ---------- Bots: nutzen nur Karten, die sie kennen ---------- */
+const AVG=6.5;
+function bestSwap(p,v){
+  let best={gain:-99};
+  const groups={};
+  for(const c of p.cards){
+    if(knows(p,c))(groups[c.v]??=[]).push(c);
+    else if(AVG-v-.5>best.gain)best={gain:AVG-v-.5,ids:[c.id]};
+  }
+  for(const g of Object.values(groups)){const gain=g[0].v*g.length-v;if(gain>best.gain)best={gain,ids:g.map(c=>c.id)}}
+  return best;
+}
+function tradeIdea(p){
+  const mine=p.cards.filter(c=>knows(p,c)).sort((a,b)=>b.v-a.v)[0];if(!mine)return null;
+  let best=null;
+  for(const q of G.pl)if(q!==p)for(const c of q.cards){const e=knows(p,c)?c.v:AVG+.5;if(!best||e<best.e)best={q,c,e}}
+  return best&&mine.v-best.e>=2?{...best,mine,gain:mine.v-best.e}:null;
+}
+function wantsCabo(p){
+  if(G.caller!==null||p.cards.some(c=>!knows(p,c)))return false;
+  const s=sum(p), others=G.pl.filter(q=>q!==p).map(q=>q.cards.reduce((t,c)=>t+(knows(p,c)?c.v:5),0));
+  return s<=4+rnd(4)&&s<Math.min(...others);
+}
+
+/* ---------- Anzeige ---------- */
+const art=v=>`<svg viewBox="0 0 240 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#a${v}"/></svg>`;
+function card(c,{open=false,small=false,k='',label='Karte',at=''}={}){
+  const can=k&&view.ok?.includes(k), cls=['card'];
+  if(small)cls.push('sm');if(can)cls.push('can');
+  if(view.sel?.includes(c.id))cls.push('sel');if(mark.has(c.id))cls.push('mark');
+  if(open){if(WHITE.includes(c.v))cls.push('w');if(c.v===13)cls.push('r')}
+  return `<button class="${cls.join(' ')}" data-k="${k}"${at?` data-id="${c.id}" data-at="${at}"`:''} ${can?'':'disabled'} aria-label="${label}, ${open?c.v:'verdeckt'}"${view.sel?.includes(c.id)?' aria-pressed="true"':''}>${open?art(c.v)+`<b>${c.v}</b>`:art('b')}</button>`;
+}
+const ord=['erste','zweite','dritte','vierte'];
+function player(p,i){
+  const end=G.phase==='end';
+  return `<div class="nm"><span>${esc(p.name)}${G.caller===i?' <i>Cabo!</i>':''}</span><span>${p.score} P.</span></div><div class="g">${p.cards.map((c,n)=>card(c,{open:end||show.has(c.id),small:!!i,k:'c'+c.id,at:`p${i}-${n}`,label:`${i?esc(p.name):'Deine'} ${i?'Karte '+(n+1):ord[n]+' Karte'}`})).join('')}</div>`;
+}
+/* Karten fliegen sichtbar von ihrem alten zu ihrem neuen Platz */
+const calm=matchMedia('(prefers-reduced-motion:reduce)'), FLY=850;
+let lastPhase='';
+function places(){const m=new Map();for(const e of document.querySelectorAll('#game [data-id]'))m.set(+e.dataset.id,{at:e.dataset.at,r:e.getBoundingClientRect()});return m}
+function glide(el,a,b){
+  el.style.zIndex=20;
+  const an=el.animate([{transformOrigin:'0 0',transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width})`},{transformOrigin:'0 0',transform:'none'}],{duration:FLY,easing:'cubic-bezier(.45,.05,.25,1)'});
+  an.onfinish=()=>{el.style.zIndex='';if(el.dataset.ghost)el.remove()};
+}
+function fly(old){
+  const now=places();
+  for(const [id,n] of now){
+    const from=old.get(id)||(n.at==='held'?old.get(-1):null);
+    if(from&&from.at!==n.at&&from.r.width)glide(document.querySelector(`#game [data-id="${id}"]`),from.r,n.r);
+  }
+  const pile=now.get(G.disc.at(-1)?.id);if(!pile)return;
+  for(const c of G.disc.slice(0,-1)){
+    const from=old.get(c.id);if(!from||from.at[0]!=='p'||now.has(c.id))continue;
+    const t=document.createElement('div');t.innerHTML=card(c,{open:true});
+    const g=t.firstChild;g.dataset.ghost=1;g.style.cssText=`position:fixed;left:${pile.r.left}px;top:${pile.r.top}px;width:${pile.r.width}px`;
+    document.body.append(g);glide(g,from.r,pile.r);
+  }
+}
+function render(){
+  const old=!calm.matches&&G.phase==='turn'&&lastPhase==='turn'?places():null;lastPhase=G.phase;
+  const foc=document.activeElement?.dataset?.k;
+  $('#bots').className=G.pl.length>2?'many':'';$('#bots').innerHTML=G.pl.slice(1).map((p,i)=>`<section class="pl${G.phase==='turn'&&G.cur===i+1?' on':''}">${player(p,i+1)}</section>`).join('');
+  $('#me').className='pl'+(G.phase==='turn'&&G.cur===0?' on':'');$('#me').innerHTML=player(G.pl[0],0);
+  const top=G.disc.at(-1), under=G.disc.at(-2);
+  $('#piles').innerHTML=G.phase==='end'?table():
+    `<div class="pile">${G.deck.length?card({id:-1},{k:'deck',at:'deck',label:'Nachziehstapel'}):'<div class="hole"></div>'}Stapel (${G.deck.length})</div>`+
+    (G.held?`<div class="pile">${card(G.held,{open:G.cur===0||G.heldOpen,at:'held',label:'Gezogene Karte'})}Gezogen</div>`:'')+
+    `<div class="pile">${top?`<div class="stk">${under?card(under,{open:true,label:'Darunter'}):''}${card(top,{open:true,k:'disc',at:'disc',label:'Ablage'})}</div>`:'<div class="hole"></div>'}Ablage</div>`;
+  $('#msg').textContent=view.msg||'';
+  $('#btns').innerHTML=(view.btn||[]).map(([k,t,p,off])=>`<button class="b ${p?'p':''}" data-k="${k}" ${off?'disabled':''}>${t}</button>`).join('');
+  if(foc)document.querySelector(`[data-k="${foc}"]:not(:disabled)`)?.focus();
+  if(old)fly(old);
+}
+function table(){
+  return `<table><tr><th>Runde ${G.round+1}</th><th>Karten</th><th>Punkte</th><th>Gesamt</th></tr>${G.pl.map((p,i)=>`<tr><td>${esc(p.name)}</td><td>${G.res[i].sum}</td><td>+${G.res[i].pts}</td><td><b>${p.score}</b></td></tr>`).join('')}</table>`;
+}
+const ask=o=>new Promise(r=>{view=o;pend=r;render()});
+const say=(msg,ms=1300)=>{view={msg};render();const t=run;return new Promise(r=>setTimeout(()=>{if(t===run)r()},ms))};
+const cardOf=k=>{const id=+k.slice(1);for(const p of G.pl)for(const c of p.cards)if(c.id===id)return{p,c}};
+const keys=ps=>ps.flatMap(p=>p.cards.map(c=>'c'+c.id));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch{}}
+function load(){try{const g=JSON.parse(localStorage.getItem(KEY));return g?.pl.length===2?g:null}catch{return null}}
+
+/* ---------- Dein Zug ---------- */
+async function peekStart(){
+  const me=G.pl[0];
+  while(show.size<2){
+    const k=await ask({msg:show.size?'Und noch eine zweite.':'Tippe zwei deiner Karten an, um sie dir anzusehen.',ok:keys([me]).filter(k=>!show.has(+k.slice(1)))});
+    show.add(cardOf(k).c.id);
+  }
+  await ask({msg:'Gut merken, gleich sind sie wieder verdeckt.',btn:[['ok','Gemerkt',1]]});
+  me.cards.filter(c=>show.has(c.id)).forEach(c=>learn(me,c));show.clear();
+}
+async function myTurn(){
+  const me=G.pl[0];
+  for(;;){
+    const last=G.caller!==null;
+    const k=await ask({msg:last?`${G.pl[G.caller].name} hat Cabo gerufen. Dein letzter Zug!`:'Du bist dran: Stapel oder offene Karte?',ok:['deck','disc'],btn:last?[]:[['cabo','Cabo rufen']]});
+    if(k==='cabo'){G.caller=0;await say('Du rufst Cabo! Jupp ist noch einmal dran.',1800);return}
+    const open=k==='disc';G.held=open?G.disc.pop():G.deck.pop();
+    let sel=[];const v=G.held.v, act=!open&&v>=7&&v<=12;
+    for(;;){
+      const what=v<9?'eigene Karte ansehen':v<11?'fremde Karte ansehen':'blind tauschen';
+      const x=await ask({sel,ok:keys([me]),
+        msg:sel.length>1?'Mehrere gehen nur, wenn alle dieselbe Zahl haben.':act?`Eine ${v}. Eintauschen, ${what} oder ablegen?`:`Eine ${v}. Welche Karte soll dafür weg? Bei gleichen alle antippen.`,
+        btn:[['swap',sel.length>1?`${sel.length} Karten tauschen`:'Tauschen',1,!sel.length],open?['back','Zurücklegen']:act?['act',v<9?'Eigene Karte ansehen':v<11?'Fremde Karte ansehen':'Blind tauschen']:['drop','Ablegen'],...(act?[['drop','Ablegen']]:[])]});
+      if(x[0]==='c'){const id=+x.slice(1);sel=sel.includes(id)?sel.filter(i=>i!==id):[...sel,id];continue}
+      const d=G.held;
+      if(x==='back'){G.disc.push(d);G.held=null;break}
+      G.held=null;
+      if(x==='drop'){G.disc.push(d);return}
+      if(x==='act'){G.disc.push(d);await myAction(v);return}
+      const n=sel.length;
+      if(swapIn(me,sel,d,open)){mark.add(d.id);await say(n>1?`Stark, ${n} Karten auf einmal weg!`:`Getauscht: Du hast eine ${G.disc.at(-1).v} abgelegt.`,1900);mark.clear()}
+      else{sel.forEach(i=>show.add(i));await ask({msg:'Die Karten sind nicht gleich. Jupp hat sie auch gesehen, dein Zug ist vorbei.',btn:[['ok','Weiter',1]]});show.clear()}
+      return;
+    }
+  }
+}
+async function myAction(v){
+  const me=G.pl[0], bots=G.pl.slice(1);
+  if(v<11){
+    const k=await ask({msg:v<9?'Welche eigene Karte willst du ansehen?':'Welche fremde Karte willst du ansehen?',ok:keys(v<9?[me]:bots)});
+    const{p,c}=cardOf(k);show.add(c.id);learn(me,c);
+    await ask({msg:`${p===me?'Hier liegt':p.name+' hat dort'} eine ${c.v}.`,btn:[['ok','Gemerkt',1]]});show.clear();return;
+  }
+  const a=await ask({msg:'Welche eigene Karte gibst du ab?',ok:keys([me]),btn:[['no','Doch nicht']]});if(a==='no')return;
+  const A=cardOf(a);
+  const b=await ask({msg:'Und welche fremde Karte nimmst du dafür?',sel:[A.c.id],ok:keys(bots),btn:[['no','Doch nicht']]});if(b==='no')return;
+  const B=cardOf(b);mark=new Set([A.c.id,B.c.id]);trade(me,A.c,B.p,B.c);await say(`Getauscht mit ${B.p.name}.`,2100);mark.clear();
+}
+
+/* ---------- Zug der Bots ---------- */
+async function botSwap(p,ids,open){
+  const n=ids.length, i=p.cards.findIndex(c=>c.id===ids[0]);
+  mark=new Set(ids);await say(n>1?`${p.name} legt ${n} gleiche Karten ab.`:`${p.name} tauscht seine ${ord[i]} Karte aus.`,1200);
+  const d=G.held;G.held=null;G.heldOpen=false;swapIn(p,ids,d,open);
+  mark=new Set([d.id]);await say(n>1?`Es waren ${n}-mal die ${G.disc.at(-1).v}.`:`Abgelegt hat er eine ${G.disc.at(-1).v}.`,2000);mark.clear();
+}
+async function botTurn(p){
+  const N=p.name;await say(`${N} ist dran …`,900);
+  if(wantsCabo(p)){G.caller=G.cur;await say(`${N} ruft Cabo! Du bist noch einmal dran.`,2200);return}
+  const top=G.disc.at(-1), t=top?bestSwap(p,top.v):{gain:-99};
+  if(top&&(t.gain>=5||(top.v<=3&&t.gain>=2))){
+    G.held=G.disc.pop();G.heldOpen=true;await say(`${N} nimmt die offene ${top.v}.`);
+    await botSwap(p,t.ids,true);return;
+  }
+  const d=G.held=G.deck.pop();await say(`${N} zieht vom Stapel.`,1100);
+  const b=bestSwap(p,d.v), v=d.v, blind=p.cards.filter(c=>!knows(p,c)), idea=v>10&&v<13?tradeIdea(p):null;
+  const foreign=G.pl.filter(q=>q!==p).flatMap(q=>q.cards.map((c,n)=>({q,c,n}))).filter(x=>!knows(p,x.c));
+  const worth=v===7||v===8?(blind.length?2:0):v===9||v===10?(foreign.length?1:0):idea?idea.gain:0;
+  if(b.gain>worth){await botSwap(p,b.ids,false);return}
+  G.held=null;
+  G.disc.push(d);
+  if(!worth){await say(`${N} legt die ${v} ab.`,1100);return}
+  if(v<9){const c=any(blind);learn(p,c);mark.add(c.id);await say(`${N} sieht sich eine eigene Karte an.`)}
+  else if(v<11){const x=any(foreign);learn(p,x.c);mark.add(x.c.id);await say(x.q.bot?`${N} sieht sich eine Karte von ${x.q.name} an.`:`${N} sieht sich deine ${ord[x.n]} Karte an.`,1900)}
+  else{
+    mark=new Set([idea.mine.id,idea.c.id]);
+    await say(`${N} tauscht seine ${ord[p.cards.indexOf(idea.mine)]} Karte mit deiner ${ord[idea.q.cards.indexOf(idea.c)]}n!`,1700);
+    trade(p,idea.mine,idea.q,idea.c);await say('Die beiden markierten Karten sind getauscht.',2300);
+  }
+  mark.clear();
+}
+
+/* ---------- Ablauf ---------- */
+async function play(){
+  const t=++run;show.clear();mark.clear();G.held=null;
+  $('#start').hidden=true;$('#game').hidden=false;scrollTo(0,0);
+  for(;;){
+    if(G.phase==='peek'){save();await peekStart();if(t!==run)return;G.phase='turn'}
+    while(G.phase==='turn'){
+      if(G.caller===G.cur||!G.deck.length){score();break}
+      save();
+      if(G.cur)await botTurn(G.pl[G.cur]);else await myTurn();
+      if(t!==run)return;
+      G.cur=(G.cur+1)%G.pl.length;
+    }
+    save();
+    const best=Math.min(...G.pl.map(p=>p.score)), win=G.pl.filter(p=>p.score===best).map(p=>p.name);
+    const half=G.pl.filter((p,i)=>G.res[i].half).map(p=>p.name);
+    const zero=G.pl.filter((p,i)=>G.res[i].pts===0).map(p=>p.name).join(' und ');
+    const msg=G.over?(win.length>1?`Gleichstand: ${win.join(' und ')} gewinnen!`:win[0]==='Du'?'Du gewinnst das Spiel!':`${win[0]} gewinnt das Spiel.`):
+      `0 Punkte in dieser Runde: ${zero}.`+(half.length?` Genau 100, zurück auf 50: ${half.join(' und ')}.`:'');
+    await ask({msg,btn:[['ok',G.over?'Neues Spiel':'Nächste Runde',1]]});if(t!==run)return;
+    if(G.over){G.pl.forEach(p=>{p.score=0;p.half=false});G.round=0;G.over=false}else G.round++;
+    deal();
+  }
+}
+function menu(){run++;pend=null;stopOnline();$('#game').hidden=true;$('#start').hidden=false;panel('solo');$('#resume').hidden=!load()}
+
+/* ---------- Online mit Freunden: Regeln und Karten liegen auf dem Server ---------- */
+const NET='bonner-cabo-raum';
+let net=null, pick=[], busy=false, timer=0;
+function panel(id){for(const x of['solo','join','lobby'])$('#'+x).hidden=x!==id;$('#friends').hidden=!API;$('#err').textContent=''}
+function room(x){try{if(x)localStorage.setItem(NET,JSON.stringify(x));else if(x===null)localStorage.removeItem(NET);return JSON.parse(localStorage.getItem(NET))}catch{return null}}
+function stopOnline(){net=null;clearTimeout(timer);busy=false}
+async function post(b){const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});return r.json()}
+async function enter(b){
+  if(busy)return;busy=true;$('#err').textContent='';
+  try{const r=await post(b);if(!r.ok)throw r.error||'Das hat nicht geklappt.';
+    run++;net={code:r.code,token:r.token,v:0};room({code:r.code,token:r.token});history.replaceState(null,'','#'+r.code);busy=false;take(r);beat()}
+  catch(e){busy=false;$('#err').textContent=typeof e==='string'?e:'Keine Verbindung. Bist du online?'}
+}
+async function send(b){
+  if(busy||!net)return;busy=true;const me=net;if(!$('#game').hidden){view={...view,ok:[],btn:[]};render()}
+  try{const r=await post({...b,code:me.code,token:me.token});if(net!==me)return;busy=false;
+    if(r.ok)take(r);else{pick=[];me.note=r.error;me.v=0;paint();beat(200)}}
+  catch{if(net!==me)return;busy=false;me.note='Keine Verbindung. Versuch es noch einmal.';paint()}
+}
+function beat(ms=1300){
+  clearTimeout(timer);const me=net;
+  timer=setTimeout(async()=>{
+    if(net!==me||!me)return;
+    if(!busy&&!document.hidden)try{const r=await post({a:'state',code:me.code,token:me.token,v:me.v});
+      if(net!==me)return;
+      if(!r.ok&&r.error){room(null);menu();panel('join');$('#err').textContent=r.error;return}
+      if(!busy&&r.g&&r.v>=me.v){if(me.off){me.off=false;me.note=''}take(r)}else if(me.off&&r.ok){me.off=false;me.note='';paint()}
+    }catch{if(net===me&&!me.off){me.off=true;me.note='Verbindung unterbrochen, ich versuche es weiter …';if(!busy)paint()}}
+    if(net===me)beat();
+  },ms);
+}
+function take(r){
+  if(!r.g){room(null);menu();return}
+  if(r.v!==net.v){pick=[];net.note=''}net.v=r.v;net.g=r.g;paint();
+}
+function story(){
+  const g=net.g, e=g.ev;if(!e)return'';
+  const N=e.p===null?e.name:g.pl[e.p]?.name, ich=e.p===0, wem=e.q===0?'dir':g.pl[e.q]?.name;
+  switch(e.t){
+    case'weg':return`${N} hat das Spiel verlassen.`;
+    case'draw':return ich?'':`${N} zieht vom Stapel.`;
+    case'take':return ich?'':`${N} nimmt die offene ${e.v}.`;
+    case'back':return ich?'':`${N} legt die Karte zurück.`;
+    case'drop':return`${ich?'Du legst':N+' legt'} die ${e.v} ab.`;
+    case'swap':return e.k>1?`${ich?'Du legst':N+' legt'} ${e.k}-mal die ${e.v} ab!`:`${ich?'Du tauschst':N+' tauscht'} die ${ord[e.at]} Karte aus und ${ich?'legst':'legt'} eine ${e.v} ab.`;
+    case'miss':return`${ich?'Deine Karten waren':'Bei '+N+' waren die Karten'} nicht gleich: ${e.vals.join(', ')}.`;
+    case'act':return ich?'':`${N} nutzt die ${e.v}.`;
+    case'look':return ich?'':e.q===0?`${N} sieht sich deine ${ord[e.at]} Karte an.`:e.q===e.p?`${N} sieht sich eine eigene Karte an.`:`${N} sieht sich eine Karte von ${wem} an.`;
+    case'trade':return`${ich?'Du tauschst':N+' tauscht'} blind mit ${wem}${e.q===0?`: deine ${ord[e.at2]} Karte`:''}.`;
+    case'skip':return ich?'':`${N} tauscht doch nicht.`;
+    case'cabo':return`${ich?'Du rufst':N+' ruft'} Cabo!`;
+  }return'';
+}
+function paint(){
+  const g=net.g;pend=null;
+  if(g.phase==='lobby'){
+    $('#game').hidden=true;$('#start').hidden=false;panel('lobby');$('#rc').textContent=g.code;
+    $('#who').textContent=`Dabei (${g.pl.length} von 4): ${g.pl.map((p,i)=>i?p.name:p.name+' (du)').join(', ')}`;
+    $('#begin').hidden=!g.host;$('#begin').disabled=g.pl.length<2;
+    $('#hint').textContent=net.note||(g.host?(g.pl.length<2?'Schick den Link an deine Freunde.':'Alle da? Dann los.'):'Warte, bis das Spiel gestartet wird.');return;
+  }
+  G={phase:g.phase,round:g.round,cur:g.cur,caller:g.caller,deck:{length:g.left},disc:g.disc,held:g.held,heldOpen:g.heldOpen,res:g.res,over:g.over,pl:g.pl.map((p,i)=>({...p,name:i?p.name:'Du',bot:!!i}))};
+  $('#start').hidden=true;$('#game').hidden=false;
+  const me=G.pl[0], others=G.pl.slice(1), mine=keys([me]), foe=keys(others);
+  show=new Set(G.phase==='end'?[]:G.pl.flatMap(p=>p.cards).filter(c=>c.v!==undefined).map(c=>c.id));
+  mark=new Set(G.phase==='turn'?g.ev?.ids||[]:[]);
+  let msg='', ok=[], btn=[], on=()=>{};
+  const seen=me.cards.filter(c=>show.has(c.id)), tog=k=>{const id=+k.slice(1);pick=pick.includes(id)?pick.filter(i=>i!==id):[...pick,id]};
+  if(G.phase==='peek'){
+    if(me.ready)msg=`Warte auf ${others.filter(p=>!p.ready).map(p=>p.name).join(' und ')} …`;
+    else if(seen.length===2){msg='Gut merken, gleich sind sie wieder verdeckt.';btn=[['ok','Gemerkt',1]];on=()=>send({a:'ready'})}
+    else{msg=pick.length?'Und noch eine zweite.':'Tippe zwei deiner Karten an, um sie dir anzusehen.';ok=mine;on=k=>{tog(k);if(pick.length===2)send({a:'peek',ids:pick});else paint()}}
+  }else if(G.phase==='end'){
+    const low=Math.min(...G.pl.map(p=>p.score)), win=G.pl.filter(p=>p.score===low).map(p=>p.name);
+    msg=G.over?(win.length>1?`Gleichstand: ${win.join(' und ')} gewinnen!`:win[0]==='Du'?'Du gewinnst das Spiel!':`${win[0]} gewinnt das Spiel.`):`0 Punkte in dieser Runde: ${G.pl.filter((p,i)=>G.res[i].pts===0).map(p=>p.name).join(' und ')}.`;
+    btn=[['ok',G.over?'Neues Spiel':'Nächste Runde',1]];on=()=>send({a:'next'});
+  }else if(G.cur!==0){msg=`${story()} ${g.ev&&g.ev.p===G.cur&&g.ev.t!=='cabo'?'':G.pl[G.cur].name+' ist dran.'}`}
+  else if(g.step==='start'){
+    const last=G.caller!==null;msg=`${story()} ${last?'Dein letzter Zug!':'Du bist dran.'}`;ok=G.disc.length?['deck','disc']:['deck'];btn=last?[]:[['cabo','Cabo rufen']];
+    on=k=>send({a:k==='deck'?'draw':k==='disc'?'take':'cabo'});
+  }else if(g.step==='held'){
+    const v=G.held.v, act=!G.heldOpen&&v>=7&&v<=12, n=pick.length;ok=mine;
+    msg=n>1?'Mehrere gehen nur, wenn alle dieselbe Zahl haben.':act?`Eine ${v}. Eintauschen, ${v<9?'eigene Karte ansehen':v<11?'fremde Karte ansehen':'blind tauschen'} oder ablegen?`:`Eine ${v}. Welche Karte soll dafür weg? Bei gleichen alle antippen.`;
+    btn=[['swap',n>1?`${n} Karten tauschen`:'Tauschen',1,!n],...(G.heldOpen?[['back','Zurücklegen']]:act?[['act',v<9?'Eigene Karte ansehen':v<11?'Fremde Karte ansehen':'Blind tauschen'],['drop','Ablegen']]:[['drop','Ablegen']])];
+    on=k=>{if(k[0]==='c'){tog(k);paint()}else send(k==='swap'?{a:'swap',ids:pick}:{a:k})};
+  }else if(g.step==='own'||g.step==='spy'){msg=g.step==='own'?'Welche eigene Karte willst du ansehen?':'Welche fremde Karte willst du ansehen?';ok=g.step==='own'?mine:foe;on=k=>send({a:'look',id:+k.slice(1)})}
+  else if(g.step==='looked'){const p=G.pl[g.ev.q], c=p?.cards.find(c=>c.id===g.ev.ids[0]);msg=`${g.ev.q?p.name+' hat dort':'Hier liegt'} eine ${c?.v}.`;btn=[['ok','Gemerkt',1]];on=()=>send({a:'done'})}
+  else if(g.step==='trade'){
+    msg=pick.length?'Und welche fremde Karte nimmst du dafür?':'Welche eigene Karte gibst du ab?';ok=pick.length?foe:mine;btn=[['no','Doch nicht']];
+    on=k=>{if(k==='no')send({a:'skip'});else if(!pick.length){tog(k);paint()}else send({a:'trade',id:pick[0],von:+k.slice(1)})};
+  }
+  const lahm=G.phase==='turn'?G.cur&&G.pl[G.cur]:G.phase==='peek'&&me.ready&&others.find(p=>!p.ready);
+  if(g.idle&&lahm){btn=[...btn,['kick',`Ohne ${esc(lahm.name)} weiterspielen`]];const f=on;on=k=>k==='kick'?send({a:'kick'}):f(k)}
+  view={msg:net.note||msg.trim(),ok,btn,sel:pick};pend=on;render();
+}
+$('#fan').innerHTML=[8,10,0,9,12].map(v=>`<div class="card${WHITE.includes(v)?' w':''}">${art(v)}<b>${v}</b></div>`).join('');
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.n){G={pl:NAMES.slice(0,+b.dataset.n+1).map((name,i)=>({name,bot:!!i,score:0,half:false,cards:[],know:[]})),round:0,over:false};deal();play()}
+  else if('rules' in b.dataset)$('#rules').showModal();
+  else if(b.id==='close')$('#rules').close();
+  else if(b.id==='quit')menu();
+  else if(b.id==='friends'){panel('join');$('#nick').focus()}
+  else if(b.id==='solo-back')panel('solo');
+  else if(b.id==='mk')enter({a:'create',name:$('#nick').value});
+  else if(b.id==='go')enter({a:'join',name:$('#nick').value,code:$('#code').value});
+  else if(b.id==='begin')send({a:'start'});
+  else if(b.id==='copy'){const u=location.href.split('#')[0]+'#'+net.code;navigator.clipboard?.writeText(u).then(()=>{$('#hint').textContent='Link kopiert.'},()=>{$('#hint').textContent=u})}
+  else if(b.id==='out'){send({a:'leave'});}
+  else if(b.id==='resume'){G=load();if(G)play()}
+  else if(b.dataset.k&&pend){const r=pend;pend=null;r(b.dataset.k)}
+});
+menu();
+if(API){
+  const code=location.hash.slice(1).toUpperCase(), alt=room();
+  if(alt&&(!code||alt.code===code)&&alt.token){net={...alt,v:0};post({a:'state',code:alt.code,token:alt.token}).then(r=>{if(r.ok){take(r);beat()}else{room(null);stopOnline();if(code){panel('join');$('#code').value=code}}},()=>stopOnline())}
+  else if(/^[A-Z]{4}$/.test(code)){panel('join');$('#code').value=code}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&net)beat(0)});
+}
+}
+</script>
+</body></html>
